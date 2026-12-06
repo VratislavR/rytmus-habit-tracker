@@ -79,7 +79,6 @@ import sk.rezo.rytmus.ui.theme.onHabitColor
 import java.time.DayOfWeek
 import java.time.LocalTime
 import java.time.format.TextStyle
-import java.util.Locale
 
 private data class Template(@param:StringRes val name: Int, val emoji: String, val target: Int, @param:StringRes val unit: Int?, val color: Int)
 
@@ -248,7 +247,7 @@ fun EditScreen(onDone: () -> Unit, vm: EditViewModel = viewModel { EditViewModel
                     FilterChip(
                         selected = habit.days and bit != 0,
                         onClick = { vm.update { it.copy(days = it.days xor bit) } },
-                        label = { Text(day.getDisplayName(TextStyle.SHORT, Locale.getDefault())) },
+                        label = { Text(day.getDisplayName(TextStyle.SHORT, locale())) },
                     )
                 }
             }

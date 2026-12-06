@@ -66,7 +66,6 @@ import sk.rezo.rytmus.ui.theme.habitColor
 import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.format.TextStyle
-import java.util.Locale
 import kotlin.math.roundToInt
 
 data class DetailState(
@@ -199,12 +198,15 @@ fun DetailScreen(
 }
 
 @Composable
-fun scheduleLabel(habit: Habit): String = when (habit.days) {
-    Habit.ALL_DAYS -> stringResource(R.string.every_day)
-    Habit.WEEKDAYS -> stringResource(R.string.weekdays)
-    Habit.WEEKEND -> stringResource(R.string.weekend)
-    else -> DayOfWeek.entries.filter { habit.days and Habit.dayBit(it) != 0 }
-        .joinToString(", ") { it.getDisplayName(TextStyle.SHORT, Locale.getDefault()) }
+fun scheduleLabel(habit: Habit): String {
+    val locale = locale()
+    return when (habit.days) {
+        Habit.ALL_DAYS -> stringResource(R.string.every_day)
+        Habit.WEEKDAYS -> stringResource(R.string.weekdays)
+        Habit.WEEKEND -> stringResource(R.string.weekend)
+        else -> DayOfWeek.entries.filter { habit.days and Habit.dayBit(it) != 0 }
+            .joinToString(", ") { it.getDisplayName(TextStyle.SHORT, locale) }
+    }
 }
 
 @Composable

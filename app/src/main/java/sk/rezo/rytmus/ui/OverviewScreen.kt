@@ -69,7 +69,6 @@ import java.time.LocalDate
 import java.time.YearMonth
 import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
-import java.util.Locale
 import kotlin.math.roundToInt
 
 data class OverviewRow(val habit: Habit, val counts: Map<Long, Int>, val rate: Float?)
@@ -120,8 +119,8 @@ fun OverviewScreen(onOpen: (Long) -> Unit, vm: OverviewViewModel = viewModel { O
             TopAppBar(
                 title = {
                     Text(
-                        month.format(DateTimeFormatter.ofPattern("LLLL yyyy", Locale.getDefault()))
-                            .replaceFirstChar { it.titlecase(Locale.getDefault()) },
+                        month.format(DateTimeFormatter.ofPattern("LLLL yyyy", locale()))
+                            .replaceFirstChar { it.titlecase(locale()) },
                     )
                 },
                 actions = {
@@ -191,7 +190,7 @@ private fun MonthGrid(s: OverviewState, onOpen: (Long) -> Unit, onToggle: (Habit
                 days.forEach { day ->
                     Column(Modifier.size(CELL), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
                         val color = if (day == today) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
-                        Text(day.dayOfWeek.getDisplayName(TextStyle.NARROW, Locale.getDefault()), style = MaterialTheme.typography.labelSmall, color = color)
+                        Text(day.dayOfWeek.getDisplayName(TextStyle.NARROW, locale()), style = MaterialTheme.typography.labelSmall, color = color)
                         Text(day.dayOfMonth.toString(), style = MaterialTheme.typography.labelLarge, color = color)
                     }
                 }
@@ -219,7 +218,7 @@ private fun DayCell(habit: Habit, day: LocalDate, count: Int, today: LocalDate, 
             else -> R.string.status_open
         },
     )
-    val label = "${habit.name}, ${day.format(DateTimeFormatter.ofPattern("d. MMMM", Locale.getDefault()))}: $status"
+    val label = "${habit.name}, ${day.format(DateTimeFormatter.ofPattern("d. MMMM", locale()))}: $status"
     Box(
         Modifier
             .size(CELL)

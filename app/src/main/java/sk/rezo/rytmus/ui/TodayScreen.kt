@@ -69,7 +69,6 @@ import java.time.LocalDate
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
-import java.util.Locale
 
 data class TodayItem(val habit: Habit, val count: Int, val streak: Int)
 data class TodayState(val date: LocalDate, val items: List<TodayItem>, val hasHabits: Boolean)
@@ -167,8 +166,8 @@ private fun Header(s: TodayState) {
             }
             Text(stringResource(greeting), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.primary)
             Text(
-                s.date.format(DateTimeFormatter.ofPattern("EEEE d. MMMM", Locale.getDefault()))
-                    .replaceFirstChar { it.titlecase(Locale.getDefault()) },
+                s.date.format(DateTimeFormatter.ofPattern("EEEE d. MMMM", locale()))
+                    .replaceFirstChar { it.titlecase(locale()) },
                 style = MaterialTheme.typography.headlineMedium,
             )
         }
@@ -203,7 +202,7 @@ private fun WeekStrip(selected: LocalDate, onSelect: (LocalDate) -> Unit) {
                 contentColor = if (isSelected) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface,
             ) {
                 Column(Modifier.padding(vertical = Spacing.s), horizontalAlignment = Alignment.CenterHorizontally) {
-                    Text(day.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.getDefault()), style = MaterialTheme.typography.labelMedium)
+                    Text(day.dayOfWeek.getDisplayName(TextStyle.SHORT, locale()), style = MaterialTheme.typography.labelMedium)
                     Text(day.dayOfMonth.toString(), style = MaterialTheme.typography.titleMedium)
                 }
             }

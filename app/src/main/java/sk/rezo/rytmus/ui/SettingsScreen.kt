@@ -81,8 +81,10 @@ class SettingsViewModel(private val repo: HabitRepository) : ViewModel() {
                 repo.importJson(text)
                 R.string.msg_imported
             } catch (e: Exception) {
-                // IllegalArgumentException z validácie, IOException, SQLite… – dáta zostanú nezmenené
+                // IllegalArgumentException z validácie, IOException, SQLite… – replaceAll je transakcia, dáta zostanú nezmenené
                 R.string.msg_import_failed
+            } catch (e: StackOverflowError) {
+                R.string.msg_import_failed // extrémne vnorený JSON v podvrhnutom súbore
             }
         }
     }

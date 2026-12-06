@@ -79,6 +79,11 @@ class LogicTest {
     }
 
     @Test(expected = IllegalArgumentException::class)
+    fun backupRejectsIdOutsideIntRange() {
+        Backup.fromJson(Backup.toJson(listOf(daily.copy(id = Long.MAX_VALUE)), emptyList()))
+    }
+
+    @Test(expected = IllegalArgumentException::class)
     fun backupRejectsGarbage() {
         Backup.fromJson("not json")
     }

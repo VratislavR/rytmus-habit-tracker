@@ -14,6 +14,8 @@ object Backup {
     const val MAX_BYTES = 5 * 1024 * 1024
     private const val MAX_HABITS = 500
     private const val MAX_COUNT = Habit.MAX_TARGET * 10
+    // id * MAX_REMINDERS + index musí ostať v Int (requestCode alarmu, id notifikácie) a nezahltiť AUTOINCREMENT
+    const val MAX_ID = (Int.MAX_VALUE / Habit.MAX_REMINDERS - 1).toLong()
     private val MIN_DATE = LocalDate.of(2000, 1, 1).toEpochDay()
     private val MAX_DATE = LocalDate.of(2200, 1, 1).toEpochDay()
 
@@ -54,7 +56,7 @@ object Backup {
                 val createdAt = o.getLong("createdAt")
                 require(createdAt in MIN_DATE..MAX_DATE) { "Neplatný dátum" }
                 Habit(
-                    id = o.getLong("id").also { require(it > 0) { "Neplatné id" } },
+                    id = o.getLong("id").also { require(it in 1..MAX_ID) { "Neplatné id" } },
                     name = name,
                     emoji = emoji,
                     color = o.optInt("color").coerceAtLeast(0),

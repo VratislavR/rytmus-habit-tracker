@@ -39,11 +39,15 @@ class ReminderScheduler(private val context: Context) {
             val next = nextTrigger(habit, time, now) ?: return@forEachIndexed
             val millis = next.atZone(ZoneId.systemDefault()).toInstant().toEpochMilli()
             val intent = alarmIntent(habit.id, index, PendingIntent.FLAG_UPDATE_CURRENT) ?: return@forEachIndexed
-            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || alarms.canScheduleExactAlarms()) {
-                alarms.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, millis, intent)
-            } else {
-                // shortcut: bez povolenia presných alarmov môže Android pripomienku posunúť až o 10 min
-                alarms.setWindow(AlarmManager.RTC_WAKEUP, millis, WINDOW_MS, intent)
+            try {
+                if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S || alarms.canScheduleExactAlarms()) {
+                    alarms.setExactAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, millis, intent)
+                } else {
+                    // shortcut: bez povolenia presných alarmov môže Android pripomienku posunúť až o 10 min
+                    alarms.setWindow(AlarmManager.RTC_WAKEUP, millis, WINDOW_MS, intent)
+                }
+            } catch (e: RuntimeException) {
+                // limit súbežných alarmov systému alebo práve odobraté povolenie: preskoč, ostatné návyky naplánuj
             }
         }
     }
@@ -68,6 +72,7 @@ class ReminderScheduler(private val context: Context) {
         const val ACTION_REMIND = "sk.rezo.rytmus.REMIND"
         const val ACTION_DONE = "sk.rezo.rytmus.DONE"
         const val EXTRA_HABIT = "habitId"
+        const val EXTRA_DAY = "epochDay"
         private const val WINDOW_MS = 10 * 60 * 1000L
 
         /** Najbližší čas v plánovaný deň po `now`; null ak návyk nemá žiadny plánovaný deň. */
@@ -102,7 +107,8 @@ object Notifications {
         val done = PendingIntent.getBroadcast(
             context, habit.id.toInt(),
             Intent(context, ReminderReceiver::class.java).setAction(ReminderScheduler.ACTION_DONE)
-                .putExtra(ReminderScheduler.EXTRA_HABIT, habit.id),
+                .putExtra(ReminderScheduler.EXTRA_HABIT, habit.id)
+                .putExtra(ReminderScheduler.EXTRA_DAY, LocalDate.now().toEpochDay()),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
         val text = if (habit.target > 1) {
@@ -135,15 +141,17 @@ class ReminderReceiver : BroadcastReceiver() {
         CoroutineScope(Dispatchers.IO).launch {
             try {
                 val habit = app.repository.getHabit(habitId) ?: return@launch
-                val today = LocalDate.now()
-                val count = app.repository.countOn(habitId, today)
+                // „Hotovo“ zo staršej notifikácie patrí dňu, keď prišla, nie dňu kliknutia
+                val day = intent.getLongExtra(ReminderScheduler.EXTRA_DAY, Long.MIN_VALUE)
+                    .takeIf { it != Long.MIN_VALUE }?.let(LocalDate::ofEpochDay) ?: LocalDate.now()
+                val count = app.repository.countOn(habitId, day)
                 when (intent.action) {
                     ReminderScheduler.ACTION_REMIND -> {
                         app.reminders.schedule(habit) // ďalší výskyt
                         if (count < habit.target) Notifications.show(context, habit, count)
                     }
                     ReminderScheduler.ACTION_DONE -> {
-                        app.repository.setCount(habitId, today, maxOf(count, habit.target))
+                        app.repository.setCount(habitId, day, maxOf(count, habit.target))
                         NotificationManagerCompat.from(context).cancel(habitId.toInt())
                     }
                 }

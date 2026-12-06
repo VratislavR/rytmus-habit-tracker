@@ -1,0 +1,156 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Rytmus</string>
+
+    <string name="tab_today">Dnes</string>
+    <string name="tab_overview">Prehľad</string>
+    <string name="tab_settings">Nastavenia</string>
+
+    <!-- Notifikácie -->
+    <string name="channel_reminders">Pripomienky návykov</string>
+    <string name="channel_reminders_desc">Upozornenia v časoch, ktoré si nastavíš pri jednotlivých návykoch.</string>
+    <string name="notification_text">Je čas na tvoj návyk. Udrž si rytmus!</string>
+    <string name="notification_progress">Dnes: %1$d / %2$d %3$s</string>
+    <string name="notification_done">Hotovo</string>
+
+    <!-- Dnes -->
+    <string name="add_habit">Nový návyk</string>
+    <string name="add_first_habit">Pridať prvý návyk</string>
+    <string name="nothing_due">Na tento deň nemáš naplánovaný žiadny návyk. Oddychuj. ☕</string>
+    <string name="editing_past_day">Úprava minulého dňa</string>
+    <string name="greeting_morning">Dobré ráno</string>
+    <string name="greeting_day">Pekný deň</string>
+    <string name="greeting_evening">Dobrý večer</string>
+    <string name="progress_cd">Splnené %1$d z %2$d návykov</string>
+    <string name="cd_done">Označiť ako splnené: %s</string>
+    <string name="cd_minus">Ubrať jedno: %s</string>
+    <string name="cd_plus">Pridať jedno: %s</string>
+    <string name="empty_title">Začni svoj rytmus</string>
+    <string name="empty_body">Pridaj si návyk, ktorý chceš budovať – od pohára vody po večerné čítanie. Malé kroky každý deň robia veľkú zmenu.</string>
+
+    <plurals name="streak_days">
+        <item quantity="one">🔥 %d deň po sebe</item>
+        <item quantity="few">🔥 %d dni po sebe</item>
+        <item quantity="many">🔥 %d dňa po sebe</item>
+        <item quantity="other">🔥 %d dní po sebe</item>
+    </plurals>
+    <plurals name="days">
+        <item quantity="one">%d deň</item>
+        <item quantity="few">%d dni</item>
+        <item quantity="many">%d dňa</item>
+        <item quantity="other">%d dní</item>
+    </plurals>
+
+    <!-- Prehľad -->
+    <string name="cd_prev_month">Predchádzajúci mesiac</string>
+    <string name="cd_next_month">Nasledujúci mesiac</string>
+    <string name="overview_empty">Zatiaľ nemáš žiadne aktívne návyky.</string>
+    <string name="month_rate">Úspešnosť v mesiaci</string>
+    <string name="overview_hint">Ťuknutím na políčko deň splníš alebo zrušíš. Bodka = deň mimo plánu.</string>
+    <string name="status_done">splnené</string>
+    <string name="status_partial">čiastočne</string>
+    <string name="status_not_planned">nie je v pláne</string>
+    <string name="status_open">nesplnené</string>
+
+    <!-- Detail -->
+    <string name="cd_back">Späť</string>
+    <string name="cd_more">Ďalšie možnosti</string>
+    <string name="edit">Upraviť</string>
+    <string name="archive">Archivovať</string>
+    <string name="unarchive">Obnoviť</string>
+    <string name="delete">Zmazať</string>
+    <string name="cancel">Zrušiť</string>
+    <string name="ok">OK</string>
+    <string name="goal_count">Cieľ: %1$d %2$s denne</string>
+    <string name="goal_once">Cieľ: raz denne</string>
+    <string name="no_reminders">Bez pripomienok</string>
+    <string name="reminders_at">Pripomienky: %s</string>
+    <string name="archived_label">Archivovaný</string>
+    <string name="stat_current">Aktuálna séria</string>
+    <string name="stat_best">Najdlhšia séria</string>
+    <string name="stat_rate30">Úspešnosť 30 dní</string>
+    <string name="stat_total">Splnených dní spolu</string>
+    <string name="heatmap_title">Posledných 20 týždňov</string>
+    <string name="heatmap_cd">Mapa splnení za %1$d týždňov: %2$d splnených dní</string>
+    <string name="delete_title">Zmazať „%s“?</string>
+    <string name="delete_body">Zmaže sa návyk aj celá jeho história. Ak si ho chceš len odložiť, použi radšej Archivovať.</string>
+    <string name="every_day">Každý deň</string>
+    <string name="weekdays">Pracovné dni</string>
+    <string name="weekend">Víkend</string>
+
+    <!-- Úprava -->
+    <string name="new_habit">Nový návyk</string>
+    <string name="edit_habit">Upraviť návyk</string>
+    <string name="save">Uložiť</string>
+    <string name="templates">Inšpirácia</string>
+    <string name="field_name">Názov návyku</string>
+    <string name="error_name">Zadaj názov</string>
+    <string name="field_icon">Ikona</string>
+    <string name="field_color">Farba</string>
+    <string name="field_days">Dni</string>
+    <string name="error_days">Vyber aspoň jeden deň</string>
+    <string name="field_goal">Denný cieľ</string>
+    <string name="field_target">Počet</string>
+    <string name="hint_target">1 = len splnené / nesplnené</string>
+    <string name="error_target">Zadaj číslo od 1 do 100 000</string>
+    <string name="field_unit">Jednotka</string>
+    <string name="hint_unit">napr. pohárov, minút</string>
+    <string name="field_reminders">Pripomienky</string>
+    <string name="add_reminder">Pridať pripomienku</string>
+    <string name="cd_remove_reminder">Odstrániť pripomienku %s</string>
+    <string name="reminders_hint">Upozornenie príde len v naplánované dni a len vtedy, ak návyk ešte nie je splnený. Maximálne 5 časov.</string>
+
+    <string name="t_water">Piť vodu</string>
+    <string name="t_read">Čítať</string>
+    <string name="t_move">Pohyb</string>
+    <string name="t_meditate">Meditovať</string>
+    <string name="t_steps">Kroky</string>
+    <string name="t_sleep">Spať do 23:00</string>
+    <string name="t_no_sugar">Bez sladkostí</string>
+    <string name="t_journal">Denník vďačnosti</string>
+    <string name="t_language">Cudzí jazyk</string>
+    <string name="t_no_phone">Bez mobilu pred spaním</string>
+    <string name="u_glasses">pohárov</string>
+    <string name="u_minutes">minút</string>
+    <string name="u_steps">krokov</string>
+
+    <string-array name="color_names">
+        <item>Terakota</item>
+        <item>Jantárová</item>
+        <item>Olivová</item>
+        <item>Tyrkysová</item>
+        <item>Modrá</item>
+        <item>Indigo</item>
+        <item>Slivková</item>
+        <item>Ružová</item>
+    </string-array>
+
+    <!-- Nastavenia -->
+    <string name="section_notifications">Upozornenia</string>
+    <string name="notifications">Notifikácie</string>
+    <string name="enabled">Zapnuté</string>
+    <string name="notifications_off">Vypnuté – pripomienky sa nezobrazia</string>
+    <string name="open_settings">Nastaviť</string>
+    <string name="exact_alarms">Presné pripomienky</string>
+    <string name="exact_alarms_off">Vypnuté – pripomienka môže prísť až o 10 minút neskôr</string>
+    <string name="enable">Zapnúť</string>
+    <string name="section_backup">Záloha a export</string>
+    <string name="export_json">Exportovať zálohu</string>
+    <string name="export_json_desc">Uloží všetky návyky a históriu do súboru JSON</string>
+    <string name="import_json">Obnoviť zo zálohy</string>
+    <string name="import_json_desc">Nahradí súčasné dáta obsahom zálohy</string>
+    <string name="import_confirm">Všetky súčasné návyky a história sa nahradia obsahom zálohy. Pokračovať?</string>
+    <string name="choose_file">Vybrať súbor</string>
+    <string name="export_csv">Exportovať do tabuľky</string>
+    <string name="export_csv_desc">CSV pre Excel alebo Google Sheets</string>
+    <string name="section_archive">Archív</string>
+    <string name="archive_empty">Žiadne archivované návyky</string>
+    <string name="section_about">O aplikácii</string>
+    <string name="about_author">Vývojár: Vratislav Režo</string>
+    <string name="privacy">Súkromie</string>
+    <string name="privacy_desc">Žiadne účty, reklamy ani sledovanie. Aplikácia nemá prístup na internet – všetky dáta zostávajú v tvojom zariadení.</string>
+    <string name="msg_exported">Súbor bol uložený</string>
+    <string name="msg_export_failed">Súbor sa nepodarilo uložiť</string>
+    <string name="msg_imported">Záloha bola obnovená</string>
+    <string name="msg_import_failed">Súbor nie je platná záloha Rytmus – dáta zostali nezmenené</string>
+</resources>

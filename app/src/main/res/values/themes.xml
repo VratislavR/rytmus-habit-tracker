@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="launcher_background">#C0582A</color>
+    <!-- Okno pred spustením Compose; farby zhodné s pozadím témy v Color.kt. -->
+    <style name="Theme.Rytmus" parent="android:Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/window_background</item>
+    </style>
+    <color name="window_background">#FFF8F5</color>
+</resources>

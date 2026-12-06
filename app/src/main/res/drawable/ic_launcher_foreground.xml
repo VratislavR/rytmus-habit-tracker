@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Adaptívna ikona 108×108, obsah v bezpečnej zóne 66×66: pulz s bodkou „dnešného dňa“. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:pathData="M28,57H42L48,38L58,74L64,50L68,57H72"
+        android:strokeWidth="6"
+        android:strokeColor="#FFFFFFFF"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:fillColor="#FFFFDBCD"
+        android:pathData="M80,57m-5,0a5,5 0,1 1,10 0a5,5 0,1 1,-10 0" />
+</vector>

@@ -203,7 +203,7 @@ fun scheduleLabel(habit: Habit): String = when (habit.days) {
     Habit.ALL_DAYS -> stringResource(R.string.every_day)
     Habit.WEEKDAYS -> stringResource(R.string.weekdays)
     Habit.WEEKEND -> stringResource(R.string.weekend)
-    else -> DayOfWeek.entries.filter { habit.days and (1 shl (it.value - 1)) != 0 }
+    else -> DayOfWeek.entries.filter { habit.days and Habit.dayBit(it) != 0 }
         .joinToString(", ") { it.getDisplayName(TextStyle.SHORT, Locale.getDefault()) }
 }
 

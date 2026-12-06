@@ -109,6 +109,7 @@ class EditViewModel(handle: SavedStateHandle, private val repo: HabitRepository)
     var showErrors by mutableStateOf(false)
     var saved by mutableStateOf(false)
         private set
+    private var saving = false // dvojité ťuknutie na Uložiť nesmie vložiť návyk dvakrát
 
     init {
         viewModelScope.launch {
@@ -131,6 +132,8 @@ class EditViewModel(handle: SavedStateHandle, private val repo: HabitRepository)
             showErrors = true
             return
         }
+        if (saving) return
+        saving = true
         viewModelScope.launch {
             repo.save(habit.copy(name = habit.name.trim(), unit = habit.unit.trim(), target = target))
             saved = true
@@ -241,7 +244,7 @@ fun EditScreen(onDone: () -> Unit, vm: EditViewModel = viewModel { EditViewModel
             }
             FlowRow(inset, horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
                 DayOfWeek.entries.forEach { day ->
-                    val bit = 1 shl (day.value - 1)
+                    val bit = Habit.dayBit(day)
                     FilterChip(
                         selected = habit.days and bit != 0,
                         onClick = { vm.update { it.copy(days = it.days xor bit) } },

@@ -14,6 +14,7 @@ import androidx.room.Transaction
 import androidx.room.Update
 import androidx.room.Upsert
 import kotlinx.coroutines.flow.Flow
+import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.format.DateTimeParseException
@@ -35,7 +36,7 @@ data class Habit(
     val archived: Boolean = false,
     val createdAt: Long = LocalDate.now().toEpochDay(),
 ) {
-    fun isDue(date: LocalDate) = (days and dayBit(date)) != 0
+    fun isDue(date: LocalDate) = (days and dayBit(date.dayOfWeek)) != 0
 
     val reminderTimes: List<LocalTime>
         get() = parseTimes(reminders)
@@ -49,7 +50,7 @@ data class Habit(
         const val MAX_UNIT = 20
         const val MAX_TARGET = 100_000
 
-        fun dayBit(date: LocalDate) = 1 shl (date.dayOfWeek.value - 1)
+        fun dayBit(day: DayOfWeek) = 1 shl (day.value - 1)
 
         fun parseTimes(text: String): List<LocalTime> = text.split(',')
             .mapNotNull { it.trim().takeIf(String::isNotEmpty) }

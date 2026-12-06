@@ -36,7 +36,7 @@ Stavy: prázdny stav s výzvou „Začni svoj rytmus“, deň bez naplánovanýc
 ## Pripomienky
 - `AlarmManager.setExactAndAllowWhileIdle`, ak má aplikácia povolenie presných alarmov; inak `setWindow` s oknom 10 min (bez otravného vyžadovania povolenia).
 - Po každom spustení sa naplánuje nasledujúci výskyt (najbližší plánovaný deň).
-- `RescheduleReceiver` obnoví alarmy po reštarte, aktualizácii, zmene času/pásma a zmene povolenia presných alarmov.
+- `RescheduleReceiver` obnoví alarmy po reštarte, aktualizácii, zmene času/pásma a zmene povolenia presných alarmov; `MainActivity` ich obnoví pri otvorení aplikácie (po „Vynútiť zastavenie“ či prenose na nový telefón systém nič nepošle).
 - Notifikácia sa nezobrazí, ak je návyk už splnený; akcia „Hotovo“ nastaví počet na cieľ.
 
 ## Zámerne vynechané (zatiaľ)

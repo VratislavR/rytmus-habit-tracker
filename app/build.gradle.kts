@@ -6,7 +6,7 @@ plugins {
 
 android {
     namespace = "sk.rezo.rytmus"
-    compileSdk = 36
+    compileSdk = 37 // navigation 2.10 / lifecycle 2.11 to vyžadujú
 
     defaultConfig {
         applicationId = "sk.rezo.rytmus"

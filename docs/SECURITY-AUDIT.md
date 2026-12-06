@@ -49,5 +49,5 @@ Aplikácia nemá povolenie `INTERNET`, neexportuje nič okrem spúšťača a sys
 ## Neskontrolované (odložené kritikom pokrytia)
 
 1. Exportovaná `MainActivity` a navigačné trasy `habit/{id}`, `edit/{id}`: či ich iná aplikácia vie otvoriť cez deep-link extras v NavControlleri.
-2. Prenos dát na nové zariadenie (`data_extraction_rules.xml` vylučuje len cloud). Po obnove sa alarmy naplánujú až po reštarte.
+2. Prenos dát na nové zariadenie (`data_extraction_rules.xml` vylučuje len cloud). Alarmy sa po obnove naplánujú pri prvom otvorení aplikácie (opravené po audite).
 3. Obsah notifikácie na zamknutej obrazovke (názov návyku; riadi ho systémové nastavenie súkromia notifikácií).

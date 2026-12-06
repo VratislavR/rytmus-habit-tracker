@@ -19,6 +19,8 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -35,6 +37,8 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
+        // „Vynútiť zastavenie“ alebo prenos na nový telefón zmaže alarmy bez systémového broadcastu
+        if (savedInstanceState == null) lifecycleScope.launch { (application as RytmusApp).repository.rescheduleAll() }
         setContent { RytmusTheme { RytmusNavHost() } }
     }
 }

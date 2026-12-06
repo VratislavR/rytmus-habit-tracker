@@ -58,7 +58,7 @@
 
 ## Zostavenie zo zdrojového kódu
 
-Požiadavky: JDK 17+ (odporúčané 21), Android SDK s platformou 36, Gradle 9.9.3.
+Požiadavky: JDK 17+ (odporúčané 21), Android SDK s platformou 37, Gradle 9.9.3.
 
 ```bash
 gradle assembleDebug          # APK: app/build/outputs/apk/debug/app-debug.apk

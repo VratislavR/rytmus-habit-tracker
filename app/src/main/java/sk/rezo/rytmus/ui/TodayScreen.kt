@@ -44,7 +44,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -73,7 +75,16 @@ data class TodayItem(val habit: Habit, val count: Int, val streak: Int)
 data class TodayState(val date: LocalDate, val items: List<TodayItem>, val hasHabits: Boolean)
 
 class TodayViewModel(private val repo: HabitRepository) : ViewModel() {
-    val date = MutableStateFlow(LocalDate.now())
+    private var today = LocalDate.now()
+    val date = MutableStateFlow(today)
+
+    /** Aplikácia otvorená cez polnoc: kto pozeral „dnešok“, má vidieť nový dnešok, nie včerajšok. */
+    fun onResume() {
+        val now = LocalDate.now()
+        if (now == today) return
+        if (date.value == today) date.value = now
+        today = now
+    }
 
     val state = combine(repo.habits, repo.entries, date) { habits, entries, day ->
         val today = LocalDate.now()
@@ -101,6 +112,7 @@ fun TodayScreen(
     vm: TodayViewModel = viewModel { TodayViewModel(app.repository) },
 ) {
     val state by vm.state.collectAsStateWithLifecycle()
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { vm.onResume() }
     Scaffold(
         floatingActionButton = {
             ExtendedFloatingActionButton(

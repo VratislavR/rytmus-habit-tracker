@@ -140,7 +140,10 @@ class ReminderReceiver : BroadcastReceiver() {
         val pending = goAsync()
         CoroutineScope(Dispatchers.IO).launch {
             try {
-                val habit = app.repository.getHabit(habitId) ?: return@launch
+                val habit = app.repository.getHabit(habitId) ?: run {
+                    NotificationManagerCompat.from(context).cancel(habitId.toInt()) // návyk medzitým zmazaný
+                    return@launch
+                }
                 // „Hotovo“ zo staršej notifikácie patrí dňu, keď prišla, nie dňu kliknutia
                 val day = intent.getLongExtra(ReminderScheduler.EXTRA_DAY, Long.MIN_VALUE)
                     .takeIf { it != Long.MIN_VALUE }?.let(LocalDate::ofEpochDay) ?: LocalDate.now()

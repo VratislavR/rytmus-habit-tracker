@@ -44,7 +44,9 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -74,7 +76,16 @@ data class OverviewRow(val habit: Habit, val counts: Map<Long, Int>, val rate: F
 data class OverviewState(val month: YearMonth, val rows: List<OverviewRow>, val rate: Float?)
 
 class OverviewViewModel(private val repo: HabitRepository) : ViewModel() {
-    val month = MutableStateFlow(YearMonth.now())
+    private var thisMonth = YearMonth.now()
+    val month = MutableStateFlow(thisMonth)
+
+    /** Rovnako ako Dnes: po prelome mesiaca ukáž nový mesiac, ak používateľ pozeral aktuálny. */
+    fun onResume() {
+        val now = YearMonth.now()
+        if (now == thisMonth) return
+        if (month.value == thisMonth) month.value = now
+        thisMonth = now
+    }
 
     val state = combine(repo.habits, repo.entries, month) { habits, entries, m ->
         val today = LocalDate.now()
@@ -103,6 +114,7 @@ private val GAP = 4.dp
 fun OverviewScreen(onOpen: (Long) -> Unit, vm: OverviewViewModel = viewModel { OverviewViewModel(app.repository) }) {
     val state by vm.state.collectAsStateWithLifecycle()
     val month by vm.month.collectAsStateWithLifecycle()
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { vm.onResume() }
     Scaffold(
         topBar = {
             TopAppBar(

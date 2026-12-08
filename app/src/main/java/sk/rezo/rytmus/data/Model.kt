@@ -130,8 +130,22 @@ data class DayLog(@PrimaryKey val date: Long, val level: Int) {
         const val EASY = 0
         const val NORMAL = 1
         const val HARD = 2
+        /** Choroba, dovolenka: deň sa nepočíta do sérií ani úspešnosti a pripomienky mlčia. */
+        const val PAUSE = 3
     }
 }
+
+/** Odmena, ktorú si používateľ sám určil a kupuje za mince (1 XP = 1 minca). */
+@Entity(tableName = "rewards")
+data class Reward(@PrimaryKey(autoGenerate = true) val id: Long = 0, val title: String, val emoji: String, val cost: Int) {
+    companion object {
+        const val MAX_COST = 100_000
+    }
+}
+
+/** Uplatnená odmena; kópia názvu a ceny, aby história prežila zmazanie odmeny. */
+@Entity(tableName = "purchases")
+data class Purchase(@PrimaryKey(autoGenerate = true) val id: Long = 0, val title: String, val emoji: String, val cost: Int, val date: Long)
 
 @Dao
 interface HabitDao {
@@ -201,6 +215,45 @@ interface HabitDao {
     @Upsert
     suspend fun upsertDay(day: DayLog)
 
+    @Query("SELECT level FROM days WHERE date = :date")
+    suspend fun dayLevel(date: Long): Int?
+
+    @Query("SELECT * FROM rewards ORDER BY cost, id")
+    fun rewards(): Flow<List<Reward>>
+
+    @Query("SELECT * FROM rewards")
+    suspend fun allRewards(): List<Reward>
+
+    @Insert
+    suspend fun insertReward(reward: Reward): Long
+
+    @Delete
+    suspend fun deleteReward(reward: Reward)
+
+    @Query("SELECT * FROM purchases ORDER BY date DESC, id DESC")
+    fun purchases(): Flow<List<Purchase>>
+
+    @Query("SELECT * FROM purchases")
+    suspend fun allPurchases(): List<Purchase>
+
+    @Insert
+    suspend fun insertPurchase(purchase: Purchase): Long
+
+    @Delete
+    suspend fun deletePurchase(purchase: Purchase)
+
+    @Query("DELETE FROM rewards")
+    suspend fun deleteAllRewards()
+
+    @Query("DELETE FROM purchases")
+    suspend fun deleteAllPurchases()
+
+    @Insert
+    suspend fun insertRewards(rewards: List<Reward>)
+
+    @Insert
+    suspend fun insertPurchases(purchases: List<Purchase>)
+
     @Query("DELETE FROM habits")
     suspend fun deleteAllHabits()
 
@@ -227,10 +280,14 @@ interface HabitDao {
         deleteAllHabits() // záznamy zmaže CASCADE
         deleteAllGoals()
         deleteAllDays()
+        deleteAllRewards()
+        deleteAllPurchases()
         insertGoals(data.goals)
         insertHabits(data.habits)
         insertEntries(data.entries)
         insertDays(data.days)
+        insertRewards(data.rewards)
+        insertPurchases(data.purchases)
     }
 
     /** Sprievodca: ciele a k nim návyky naraz; goalIndex odkazuje do zoznamu goals. */
@@ -241,7 +298,7 @@ interface HabitDao {
     }
 }
 
-@Database(entities = [Habit::class, Entry::class, Goal::class, DayLog::class], version = 2)
+@Database(entities = [Habit::class, Entry::class, Goal::class, DayLog::class, Reward::class, Purchase::class], version = 3)
 abstract class RytmusDatabase : RoomDatabase() {
     abstract fun dao(): HabitDao
 
@@ -263,6 +320,18 @@ abstract class RytmusDatabase : RoomDatabase() {
                         "`why` TEXT NOT NULL, `obstacle` TEXT NOT NULL, `plan` TEXT NOT NULL, `target` INTEGER NOT NULL, " +
                         "`progress` INTEGER NOT NULL, `doneAt` INTEGER, `createdAt` INTEGER NOT NULL)",
                     "CREATE TABLE IF NOT EXISTS `days` (`date` INTEGER NOT NULL, `level` INTEGER NOT NULL, PRIMARY KEY(`date`))",
+                ).forEach(db::execSQL)
+            }
+        }
+
+        /** Vlastné odmeny a ich uplatnenie. */
+        val MIGRATION_2_3 = object : Migration(2, 3) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                listOf(
+                    "CREATE TABLE IF NOT EXISTS `rewards` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                        "`title` TEXT NOT NULL, `emoji` TEXT NOT NULL, `cost` INTEGER NOT NULL)",
+                    "CREATE TABLE IF NOT EXISTS `purchases` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                        "`title` TEXT NOT NULL, `emoji` TEXT NOT NULL, `cost` INTEGER NOT NULL, `date` INTEGER NOT NULL)",
                 ).forEach(db::execSQL)
             }
         }

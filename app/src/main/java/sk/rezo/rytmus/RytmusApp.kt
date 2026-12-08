@@ -13,7 +13,7 @@ import sk.rezo.rytmus.reminders.ReminderScheduler
 class RytmusApp : Application() {
     private val database by lazy {
         Room.databaseBuilder(this, RytmusDatabase::class.java, "rytmus.db")
-            .addMigrations(RytmusDatabase.MIGRATION_1_2)
+            .addMigrations(RytmusDatabase.MIGRATION_1_2, RytmusDatabase.MIGRATION_2_3)
             .build()
     }
     val reminders by lazy { ReminderScheduler(this) }

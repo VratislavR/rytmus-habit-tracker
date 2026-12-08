@@ -76,6 +76,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import sk.rezo.rytmus.R
 import sk.rezo.rytmus.app
+import sk.rezo.rytmus.data.Boss
 import sk.rezo.rytmus.data.DayLog
 import sk.rezo.rytmus.data.Habit
 import sk.rezo.rytmus.data.HabitRepository
@@ -129,19 +130,20 @@ class TodayViewModel(private val repo: HabitRepository) : ViewModel() {
     val state = combine(repo.habits, repo.entries, repo.days, repo.goals, date) { habits, entries, days, goals, day ->
         val today = LocalDate.now()
         val hard = Rpg.hardDays(days)
+        val paused = Rpg.pausedDays(days)
         val epoch = day.toEpochDay()
         val active = habits.filter { !it.archived }
         val items = active.filter { it.isDue(day) && (!it.isBad || epoch >= it.createdAt) }.map { h ->
             val entry = entries.firstOrNull { it.habitId == h.id && it.date == epoch }
-            val done = Stats.doneDays(h, entries, today, hard)
+            val done = Stats.doneDays(h, entries, today, hard, paused)
             TodayItem(
                 habit = h,
                 count = entry?.count ?: 0,
                 resisted = entry?.resisted ?: 0,
                 target = h.targetOn(epoch in hard),
                 done = epoch in done,
-                streak = Stats.currentStreak(h, done, today),
-                missedYesterday = day == today && Stats.missedYesterday(h, done, today),
+                streak = Stats.currentStreak(h, done, today, paused),
+                missedYesterday = day == today && Stats.missedYesterday(h, done, today, paused),
             )
         }
         val hero = Rpg.compute(habits, entries, days, goals, today)
@@ -222,6 +224,7 @@ fun TodayScreen(
             item { Header(s) }
             item { WeekStrip(s.date, onSelect = { vm.date.value = it }) }
             item { HeroBar(s.hero, onHero) }
+            s.hero.boss?.let { boss -> item { BossCard(boss, onHero) } }
             if (fresh != null) item { FreshStartCard(fresh, onGoals) }
             when {
                 !s.hasHabits -> item { EmptyState(onAdd) }
@@ -234,10 +237,8 @@ fun TodayScreen(
                     )
                 }
                 else -> {
-                    if (good.isNotEmpty()) {
-                        item { DayLevelPicker(s.level, vm::setLevel) }
-                        if (bad.isNotEmpty()) item { SectionTitle(stringResource(R.string.section_good)) }
-                    }
+                    item { DayLevelPicker(s.level, vm::setLevel) }
+                    if (good.isNotEmpty() && bad.isNotEmpty()) item { SectionTitle(stringResource(R.string.section_good)) }
                     items(good, key = { it.habit.id }) { item ->
                         HabitCard(item, s.level == DayLog.HARD, onOpen = { onOpen(item.habit.id) }, onSet = { vm.setCount(item.habit, it) })
                     }
@@ -366,6 +367,35 @@ private fun HeroBar(hero: Hero, onClick: () -> Unit) {
     }
 }
 
+/** Týždenná výprava: každé splnenie a ustáté nutkanie je zásah; prehra neexistuje, boss len odíde v nedeľu. */
+@Composable
+fun BossCard(boss: Boss, onClick: (() -> Unit)? = null) {
+    val name = stringArrayResource(R.array.boss_names)[boss.index]
+    val colors = CardDefaults.cardColors(
+        containerColor = if (boss.defeated) MaterialTheme.colorScheme.tertiaryContainer else MaterialTheme.colorScheme.surfaceContainerLow,
+    )
+    val content: @Composable () -> Unit = {
+        Row(Modifier.padding(Spacing.l), verticalAlignment = Alignment.CenterVertically) {
+            Text(boss.emoji, Modifier.clearAndSetSemantics {}, style = MaterialTheme.typography.headlineMedium)
+            Column(Modifier.weight(1f).padding(start = Spacing.m), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+                Text(stringResource(R.string.boss_title, name), style = MaterialTheme.typography.titleMedium)
+                LinearProgressIndicator(
+                    progress = { boss.left.toFloat() / boss.hp },
+                    modifier = Modifier.fillMaxWidth(),
+                    color = MaterialTheme.colorScheme.error,
+                    trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                )
+                Text(
+                    if (boss.defeated) stringResource(R.string.boss_defeated, Rpg.XP_BOSS)
+                    else stringResource(R.string.boss_hp, boss.left, boss.hp),
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
+        }
+    }
+    if (onClick != null) Card(onClick = onClick, colors = colors) { content() } else Card(colors = colors) { content() }
+}
+
 @Composable
 private fun FreshStartCard(title: String, onGoals: () -> Unit) {
     Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.tertiaryContainer)) {
@@ -380,9 +410,9 @@ private fun FreshStartCard(title: String, onGoals: () -> Unit) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun DayLevelPicker(level: Int, onSelect: (Int) -> Unit) {
-    // index = DayLog.EASY / NORMAL / HARD
-    val labels = listOf(R.string.level_easy, R.string.level_normal, R.string.level_hard)
-    val hints = listOf(R.string.level_easy_hint, R.string.level_normal_hint, R.string.level_hard_hint)
+    // index = DayLog.EASY / NORMAL / HARD / PAUSE
+    val labels = listOf(R.string.level_easy, R.string.level_normal, R.string.level_hard, R.string.level_pause)
+    val hints = listOf(R.string.level_easy_hint, R.string.level_normal_hint, R.string.level_hard_hint, R.string.level_pause_hint)
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
         SectionTitle(stringResource(R.string.day_level_title))
         SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {

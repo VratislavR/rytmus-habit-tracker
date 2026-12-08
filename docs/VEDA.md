@@ -31,6 +31,9 @@ Najlepšie podložené sú tri veci: **konkrétne plány „keď–tak“** (imp
 - Deci, Koestner & Ryan (1999): hmotné odmeny podmienené výkonom znižujú vnútornú motiváciu (d ≈ −0,28 až −0,40), **pozitívna spätná väzba** ju zvyšuje (d ≈ 0,33). ([PubMed](https://pubmed.ncbi.nlm.nih.gov/10589297/))
   → XP a úrovne sú **spätná väzba o pokroku**, bez strácania životov, bez trestov a bez platených odmien. Žiadne „HP“ ako v Habitice – strach zo straty by zvyšoval tlak a hanbu po zlyhaní.
   → Atribúty **Telo / Myseľ / Duch / Disciplína** ukazujú vyváženosť (autonómia a kompetencia podľa teórie sebaurčenia).
+- **Obchod s odmenami**: sebaodmeňovanie je uznaná technika zmeny správania (BCT Taxonomy v1, 10.9 *Self-reward*; Michie a kol. 2013, Ann Behav Med). Riziko podkopania vnútornej motivácie (Deci 1999) zmierňujeme tým, že odmenu si **volí používateľ sám** (autonómia), je dobrovoľná a nákup **neuberá úroveň** – XP zostávajú spätnou väzbou, mince sú len voliteľná nadstavba.
+- **Týždenný boss**: spoločný cieľ týždňa namiesto „zbierania“ jednotlivých bodov; HP sa odvodí zo 70 % plánovaných splnení, takže jeden-dva vynechané dni nevadia. Bez trestu za neúspech – v súlade s „nevynechaj dvakrát“ a bez hanby po zlyhaní.
+- **Pauza** (choroba, dovolenka): deň mimo plánu, séria sa zmrazí. Prerušená séria po nútenej prestávke je častý dôvod, prečo ľudia s návykom skončia („čo-už-efekt“, *what-the-hell effect*; Polivy & Herman); pauza ho predchádza bez toho, aby sa zlyhanie skrývalo.
 
 ## 4. Najčastejšie ciele a zlé návyky (pre sprievodcu)
 - **Ciele 2026:** viac cvičiť (25 %), byť šťastnejší (23 %), zdravšie jesť (22 %), viac šetriť (21 %) – [YouGov](https://yougov.com/en-us/articles/53789-americans-new-years-resolutions-2026-poll); šetrenie na 1. mieste – [Ipsos](https://www.ipsos.com/en-us/americans-resolve-make-2026-better); UK: zdravie 35 % – [Finder](https://www.finder.com/uk/savings-accounts/new-years-resolution-statistics).

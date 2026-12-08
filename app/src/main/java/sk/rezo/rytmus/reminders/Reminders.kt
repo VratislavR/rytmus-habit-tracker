@@ -19,6 +19,7 @@ import kotlinx.coroutines.launch
 import sk.rezo.rytmus.MainActivity
 import sk.rezo.rytmus.R
 import sk.rezo.rytmus.RytmusApp
+import sk.rezo.rytmus.data.DayLog
 import sk.rezo.rytmus.data.Habit
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -155,7 +156,11 @@ class ReminderReceiver : BroadcastReceiver() {
                 when (intent.action) {
                     ReminderScheduler.ACTION_REMIND -> {
                         app.reminders.schedule(habit) // ďalší výskyt
-                        if (habit.isBad || count < habit.target) Notifications.show(context, habit, count)
+                        val level = app.repository.dayLevel(day)
+                        // pauza (choroba, dovolenka) stlmí všetko; v náročný deň stačí minimum
+                        if (level != DayLog.PAUSE && (habit.isBad || count < habit.targetOn(level == DayLog.HARD))) {
+                            Notifications.show(context, habit, count)
+                        }
                     }
                     ReminderScheduler.ACTION_DONE -> if (!habit.isBad) {
                         app.repository.setCount(habitId, day, maxOf(count, habit.target))

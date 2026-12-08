@@ -12,6 +12,8 @@ import sk.rezo.rytmus.data.Entry
 import sk.rezo.rytmus.data.Goal
 import sk.rezo.rytmus.data.Habit
 import sk.rezo.rytmus.data.Level
+import sk.rezo.rytmus.data.Purchase
+import sk.rezo.rytmus.data.Reward
 import sk.rezo.rytmus.data.Rpg
 import sk.rezo.rytmus.data.Stats
 import sk.rezo.rytmus.reminders.ReminderScheduler
@@ -74,7 +76,12 @@ class LogicTest {
             bad,
         )
         val entries = listOf(Entry(1, tue.toEpochDay(), 1), Entry(2, tue.toEpochDay(), 5), Entry(3, tue.toEpochDay(), 0, 2))
-        val data = Backup.Data(habits, entries, listOf(goal), listOf(DayLog(tue.toEpochDay(), DayLog.HARD)))
+        val data = Backup.Data(
+            habits, entries, listOf(goal),
+            listOf(DayLog(tue.toEpochDay(), DayLog.HARD), DayLog(tue.minusDays(1).toEpochDay(), DayLog.PAUSE)),
+            listOf(Reward(1, "Epizóda seriálu", "📺", 150)),
+            listOf(Purchase(1, "Káva", "☕", 80, tue.toEpochDay())),
+        )
         assertEquals(data, Backup.fromJson(Backup.toJson(data)))
     }
 
@@ -146,10 +153,49 @@ class LogicTest {
             Entry(3, tue.minusDays(2).toEpochDay(), 0, 7) // 7 ustátych, započíta sa max. 5
         val goal = Goal(id = 1, title = "Kniha", emoji = "📚", longTerm = false, doneAt = tue.toEpochDay())
         val hero = Rpg.compute(listOf(runner, bad), entries, emptyList(), listOf(goal), tue)
-        // 7 × 10 + 9 čistých dní × 5 + 5 × 3 + cieľ 50
-        assertEquals(70 + 45 + 15 + 50, hero.totalXp)
-        assertEquals(Level(2, 80, 150), hero.level)
-        assertEquals(setOf(Achievement.FIRST_STEP, Achievement.WEEK, Achievement.GOAL), hero.achievements)
+        // 7 × 10 + 9 čistých dní × 5 + 5 × 3 + cieľ 50 + boss minulého týždňa 100
+        // minulý týždeň (po 30. 11.): 6 plánovaných dní → HP 5; zásahy 6 splnení + 5 nutkaní = porazený
+        assertEquals(70 + 45 + 15 + 50 + 100, hero.totalXp)
+        assertEquals(Level(3, 30, 200), hero.level)
+        assertEquals(setOf(Achievement.FIRST_STEP, Achievement.WEEK, Achievement.GOAL, Achievement.BOSS), hero.achievements)
+        assertEquals(1, hero.bossesDefeated)
+        // tento týždeň (po 7. 12.): 7 plánovaných dní → HP 5, zatiaľ 1 zásah (pondelok)
+        val boss = hero.boss!!
+        assertEquals(tue.minusDays(1).toEpochDay(), boss.weekStart)
+        assertEquals(5, boss.hp)
+        assertEquals(1, boss.damage)
+        assertFalse(boss.defeated)
+    }
+
+    @Test fun weekStartsOnMonday() {
+        assertEquals(tue.minusDays(1).toEpochDay(), Rpg.weekOf(tue.toEpochDay()))
+        assertEquals(tue.minusDays(1).toEpochDay(), Rpg.weekOf(tue.minusDays(1).toEpochDay()))
+        assertEquals(tue.minusDays(8).toEpochDay(), Rpg.weekOf(tue.minusDays(2).toEpochDay())) // nedeľa patrí k predošlému
+    }
+
+    @Test fun pauseFreezesStreak() {
+        val paused = days(2)
+        // vynechaná pauza neprerušila sériu: 1 a 3 splnené, 2 = pauza
+        assertEquals(2, Stats.currentStreak(daily, days(1, 3), tue, paused))
+        assertEquals(1, Stats.currentStreak(daily, days(1, 3), tue))
+        assertEquals(2, Stats.bestStreak(daily, days(1, 3), paused))
+        // pauzu nepočítaj do úspešnosti: z dní 1..3 sú plánované len 1 a 3
+        assertEquals(1f, Stats.completionRate(daily, days(1, 3), tue.minusDays(3), tue, paused = paused)!!, 0.0001f)
+        // včera pauza → žiadna výzva „nevynechaj dvakrát“
+        assertFalse(Stats.missedYesterday(daily, days(2), tue, days(1)))
+        // zlý návyk: deň pauzy nie je čistý deň
+        assertFalse(tue.minusDays(2).toEpochDay() in Stats.doneDays(bad, emptyList(), tue, paused = paused))
+    }
+
+    @Test fun pausedWeekHasNoBoss() {
+        val runner = daily.copy(createdAt = tue.minusDays(1).toEpochDay())
+        val pause = (0L..6L).map { DayLog(tue.minusDays(1).plusDays(it).toEpochDay(), DayLog.PAUSE) }
+        assertNull(Rpg.compute(listOf(runner), emptyList(), pause, emptyList(), tue).boss)
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun backupRejectsFreeReward() {
+        Backup.fromJson(Backup.toJson(Backup.Data(emptyList(), emptyList(), rewards = listOf(Reward(1, "Zadarmo", "🎁", 0)))))
     }
 
     @Test fun hardDayFullTargetGivesBonus() {

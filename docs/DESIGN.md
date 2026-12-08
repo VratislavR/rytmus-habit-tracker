@@ -10,9 +10,9 @@
 | Obrazovka | Účel | Navigácia |
 |---|---|---|
 | Sprievodca | 4 kroky: vitaj → ciele → zlé návyky → zhrnutie; vytvorí ciele a návyky naraz | 1. spustenie / Nastavenia |
-| Dnes | náročnosť dňa, hrdina (XP), nový začiatok, dobré a zlé návyky, nutkanie | tab 1 |
+| Dnes | náročnosť dňa (aj pauza), hrdina (XP), boss týždňa, nový začiatok, dobré a zlé návyky, nutkanie | tab 1 |
 | Ciele | krátkodobé / dlhodobé / splnené, pokrok, WOOP | tab 2 |
-| Hrdina | hodnosť, úroveň, atribúty, odznaky, ako sa získavajú XP, tipy z výskumu | tab 3 |
+| Hrdina | hodnosť, úroveň, týždenná výprava, obchod s odmenami (mince), atribúty, odznaky, ako sa získavajú XP, tipy z výskumu | tab 3 |
 | Prehľad | mesačná mriežka návyk × deň, úspešnosť mesiaca | tab 4 |
 | Nastavenia | notifikácie, presné alarmy, záloha/export, archív, sprievodca, o aplikácii | tab 5 |
 | Detail návyku | štatistiky, kotva/minimum/identita, cesta k 66 dňom, heatmapa | z Dnes/Prehľad |
@@ -48,6 +48,8 @@ Výskum so zdrojmi je v [VEDA.md](VEDA.md). Rozhodnutia:
 - **Body sú spätná väzba, nie trest.** XP sa nikdy neodpočítavajú, hrdina nemá životy (na rozdiel od Habitiky) – odmena podmienená výkonom môže oslabiť vnútornú motiváciu, pozitívna spätná väzba ju posilňuje (Deci, Koestner & Ryan 1999).
 - **XP sa neukladajú**, počítajú sa z histórie (`Rpg.compute`). Záloha, import aj oprava minulého dňa preto dávajú vždy rovnaký výsledok a nedá sa „rozbiť“ stav hry.
 - **Náročný deň** = núdzová rezerva (Sharif & Shu) + pravidlo 2 minút: stačí `minTarget`, séria pokračuje. Ľahký a bežný deň menia len text povzbudenia.
+- **Pauza** = deň mimo plánu (`DayLog.PAUSE`): `Stats` ho preskakuje ako nenaplánovaný, pripomienky ho kontrolujú cez `dayLevel`. Rieši chorobu a dovolenku bez „čo-už-efektu“ po prerušenej sérii.
+- **Boss a mince** sa tiež neukladajú: boss = `Rpg.weekOf` + zásahy (splnenia, ustáté nutkania) proti HP = 70 % plánovaných splnení; mince = XP − súčet nákupov (`purchases`). Ukladajú sa len odmeny a nákupy (DB v3, `MIGRATION_2_3`, záloha v3).
 - **Zlý návyk** ukladá zlyhania do `Entry.count` a ustáté nutkania do `Entry.resisted`; splnený je každý deň od vytvorenia bez zlyhania. Ustáté nutkania sú limitované na 5 za deň, aby sa body nedali „farmiť“.
 - **Komu nie je aplikácia náhradou:** pri závislostiach sprievodca odporučí odbornú pomoc.
 

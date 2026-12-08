@@ -10,11 +10,13 @@ import java.time.LocalDate
 /** Záloha do JSON (obnoviteľná) a export do CSV (pre Excel / Google Sheets). */
 object Backup {
     private const val FORMAT = "rytmus-backup"
-    private const val VERSION = 2 // v1 = Rytmus 1.0.0 (bez cieľov, dní a RPG polí), stále sa dá importovať
+    private const val VERSION = 3 // v1 = Rytmus 1.0.0, v2 bez odmien – staršie sa dajú stále importovať
     const val MAX_BYTES = 5 * 1024 * 1024
     private const val MAX_HABITS = 500
     private const val MAX_GOALS = 500
     private const val MAX_DAYS = 100_000
+    private const val MAX_REWARDS = 500
+    private const val MAX_PURCHASES = 100_000
     private const val MAX_COUNT = Habit.MAX_TARGET * 10
     // id * MAX_REMINDERS + index musí ostať v Int (requestCode alarmu, id notifikácie) a nezahltiť AUTOINCREMENT
     const val MAX_ID = (Int.MAX_VALUE / Habit.MAX_REMINDERS - 1).toLong()
@@ -26,6 +28,8 @@ object Backup {
         val entries: List<Entry>,
         val goals: List<Goal> = emptyList(),
         val days: List<DayLog> = emptyList(),
+        val rewards: List<Reward> = emptyList(),
+        val purchases: List<Purchase> = emptyList(),
     )
 
     fun toJson(data: Data): String = JSONObject()
@@ -50,6 +54,12 @@ object Backup {
                 .put("doneAt", it.doneAt ?: JSONObject.NULL).put("createdAt", it.createdAt)
         }))
         .put("days", JSONArray(data.days.map { JSONObject().put("date", it.date).put("level", it.level) }))
+        .put("rewards", JSONArray(data.rewards.map {
+            JSONObject().put("id", it.id).put("title", it.title).put("emoji", it.emoji).put("cost", it.cost)
+        }))
+        .put("purchases", JSONArray(data.purchases.map {
+            JSONObject().put("id", it.id).put("title", it.title).put("emoji", it.emoji).put("cost", it.cost).put("date", it.date)
+        }))
         .toString(2)
 
     /** Súbor od používateľa je nedôveryhodný: všetko overiť, inak IllegalArgumentException. */
@@ -134,10 +144,26 @@ object Backup {
             require(daysJson.length() <= MAX_DAYS) { "Príliš veľa dní" }
             val dayLogs = (0 until daysJson.length()).map { i ->
                 val o = daysJson.getJSONObject(i)
-                DayLog(date(o.getLong("date")), o.getInt("level").also { require(it in DayLog.EASY..DayLog.HARD) { "Neplatná náročnosť" } })
+                DayLog(date(o.getLong("date")), o.getInt("level").also { require(it in DayLog.EASY..DayLog.PAUSE) { "Neplatná náročnosť" } })
             }.distinctBy { it.date }
 
-            return Data(habits, entries, goals, dayLogs)
+            val rewardsJson = root.optJSONArray("rewards") ?: JSONArray()
+            require(rewardsJson.length() <= MAX_REWARDS) { "Príliš veľa odmien" }
+            val rewards = (0 until rewardsJson.length()).map { i ->
+                val o = rewardsJson.getJSONObject(i)
+                Reward(id(o), name(o, "title"), emoji(o), cost(o))
+            }
+            require(rewards.map { it.id }.toSet().size == rewards.size) { "Duplicitné id odmien" }
+
+            val purchasesJson = root.optJSONArray("purchases") ?: JSONArray()
+            require(purchasesJson.length() <= MAX_PURCHASES) { "Príliš veľa uplatnených odmien" }
+            val purchases = (0 until purchasesJson.length()).map { i ->
+                val o = purchasesJson.getJSONObject(i)
+                Purchase(id(o), name(o, "title"), emoji(o), cost(o), date(o.getLong("date")))
+            }
+            require(purchases.map { it.id }.toSet().size == purchases.size) { "Duplicitné id uplatnených odmien" }
+
+            return Data(habits, entries, goals, dayLogs, rewards, purchases)
         } catch (e: JSONException) {
             throw IllegalArgumentException("Poškodený súbor zálohy", e)
         }
@@ -154,6 +180,8 @@ object Backup {
     private fun text(o: JSONObject, key: String) = o.optString(key).trim().also { require(it.length <= Habit.MAX_TEXT) { "Príliš dlhý text" } }
 
     private fun date(epochDay: Long) = epochDay.also { require(it in MIN_DATE..MAX_DATE) { "Neplatný dátum" } }
+
+    private fun cost(o: JSONObject) = o.getInt("cost").also { require(it in 1..Reward.MAX_COST) { "Neplatná cena" } }
 
     private fun optDate(o: JSONObject, key: String) = if (o.isNull(key)) null else date(o.getLong(key))
 

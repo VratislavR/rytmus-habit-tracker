@@ -8,6 +8,8 @@ class HabitRepository(private val dao: HabitDao, private val reminders: Reminder
     val entries = dao.entries()
     val goals = dao.goals()
     val days = dao.days()
+    val rewards = dao.rewards()
+    val purchases = dao.purchases()
 
     fun habit(id: Long) = dao.habit(id)
     suspend fun getHabit(id: Long) = dao.getHabit(id)
@@ -44,6 +46,16 @@ class HabitRepository(private val dao: HabitDao, private val reminders: Reminder
 
     suspend fun setDayLevel(date: LocalDate, level: Int) = dao.upsertDay(DayLog(date.toEpochDay(), level))
 
+    suspend fun dayLevel(date: LocalDate) = dao.dayLevel(date.toEpochDay()) ?: DayLog.NORMAL
+
+    suspend fun addReward(reward: Reward) = dao.insertReward(reward)
+    suspend fun deleteReward(reward: Reward) = dao.deleteReward(reward)
+
+    suspend fun buy(reward: Reward, today: LocalDate = LocalDate.now()) =
+        dao.insertPurchase(Purchase(title = reward.title, emoji = reward.emoji, cost = reward.cost, date = today.toEpochDay()))
+
+    suspend fun undoPurchase(purchase: Purchase) = dao.deletePurchase(purchase)
+
     suspend fun getGoal(id: Long) = dao.getGoal(id)
 
     suspend fun saveGoal(goal: Goal): Long =if (goal.id == 0L) dao.insertGoal(goal) else goal.id.also { dao.updateGoal(goal) }
@@ -71,7 +83,8 @@ class HabitRepository(private val dao: HabitDao, private val reminders: Reminder
 
     suspend fun rescheduleAll() = dao.allHabits().forEach(reminders::schedule)
 
-    private suspend fun data() = Backup.Data(dao.allHabits(), dao.allEntries(), dao.allGoals(), dao.allDays())
+    private suspend fun data() =
+        Backup.Data(dao.allHabits(), dao.allEntries(), dao.allGoals(), dao.allDays(), dao.allRewards(), dao.allPurchases())
 
     suspend fun exportJson() = Backup.toJson(data())
     suspend fun exportCsv() = Backup.toCsv(dao.allHabits(), dao.allEntries())

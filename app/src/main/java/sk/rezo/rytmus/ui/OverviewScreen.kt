@@ -73,7 +73,7 @@ import java.time.format.TextStyle
 import kotlin.math.roundToInt
 
 data class OverviewRow(val habit: Habit, val counts: Map<Long, Int>, val done: Set<Long>, val rate: Float?)
-data class OverviewState(val month: YearMonth, val rows: List<OverviewRow>, val rate: Float?)
+data class OverviewState(val month: YearMonth, val rows: List<OverviewRow>, val rate: Float?, val paused: Set<Long> = emptySet())
 
 class OverviewViewModel(private val repo: HabitRepository) : ViewModel() {
     private var thisMonth = YearMonth.now()
@@ -90,18 +90,19 @@ class OverviewViewModel(private val repo: HabitRepository) : ViewModel() {
     val state = combine(repo.habits, repo.entries, repo.days, month) { habits, entries, days, m ->
         val today = LocalDate.now()
         val hard = Rpg.hardDays(days)
+        val paused = Rpg.pausedDays(days)
         val range = m.atDay(1).toEpochDay()..m.atEndOfMonth().toEpochDay()
         val rows = habits.filter { !it.archived }.map { h ->
-            val done = Stats.doneDays(h, entries, today, hard)
+            val done = Stats.doneDays(h, entries, today, hard, paused)
             OverviewRow(
                 habit = h,
                 counts = entries.filter { it.habitId == h.id && it.date in range }.associate { it.date to it.count },
                 done = done.filterTo(HashSet()) { it in range },
-                rate = Stats.completionRate(h, done, m.atDay(1), today, m.atEndOfMonth()),
+                rate = Stats.completionRate(h, done, m.atDay(1), today, m.atEndOfMonth(), paused),
             )
         }
         val rates = rows.mapNotNull { it.rate }
-        OverviewState(m, rows, if (rates.isEmpty()) null else rates.average().toFloat())
+        OverviewState(m, rows, if (rates.isEmpty()) null else rates.average().toFloat(), paused)
     }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     /** Dobrý návyk: splnené ↔ nič. Zlý návyk: zlyhanie ↔ čistý deň. */
@@ -208,7 +209,7 @@ private fun MonthGrid(s: OverviewState, onOpen: (Long) -> Unit, onToggle: (Habit
             s.rows.forEach { row ->
                 Row(horizontalArrangement = Arrangement.spacedBy(GAP)) {
                     days.forEach { day ->
-                        DayCell(row.habit, day, row.counts[day.toEpochDay()] ?: 0, day.toEpochDay() in row.done, today, onToggle)
+                        DayCell(row.habit, day, row.counts[day.toEpochDay()] ?: 0, day.toEpochDay() in row.done, day.toEpochDay() in s.paused, today, onToggle)
                     }
                 }
             }
@@ -217,17 +218,18 @@ private fun MonthGrid(s: OverviewState, onOpen: (Long) -> Unit, onToggle: (Habit
 }
 
 @Composable
-private fun DayCell(habit: Habit, day: LocalDate, count: Int, done: Boolean, today: LocalDate, onToggle: (Habit, LocalDate, Int, Boolean) -> Unit) {
+private fun DayCell(habit: Habit, day: LocalDate, count: Int, done: Boolean, paused: Boolean, today: LocalDate, onToggle: (Habit, LocalDate, Int, Boolean) -> Unit) {
     val color = if (count > 0 && habit.isBad) MaterialTheme.colorScheme.error else habitColor(habit.color)
     val future = day.isAfter(today)
     // zlý návyk sa sleduje až od vytvorenia
-    val due = habit.isDue(day) && (!habit.isBad || day.toEpochDay() >= habit.createdAt)
+    val due = !paused && habit.isDue(day) && (!habit.isBad || day.toEpochDay() >= habit.createdAt)
     val status = stringResource(
         when {
             habit.isBad && count > 0 -> R.string.status_slip
             habit.isBad && done -> R.string.status_clean
             done -> R.string.status_done
             count > 0 -> R.string.status_partial
+            paused -> R.string.status_paused
             !due -> R.string.status_not_planned
             else -> R.string.status_open
         },

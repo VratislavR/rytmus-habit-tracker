@@ -88,12 +88,13 @@ class DetailViewModel(handle: SavedStateHandle, private val repo: HabitRepositor
     val state = combine(repo.habit(id), repo.entries, repo.days) { habit, entries, days ->
         habit ?: return@combine null
         val today = LocalDate.now()
-        val done = Stats.doneDays(habit, entries, today, Rpg.hardDays(days))
+        val paused = Rpg.pausedDays(days)
+        val done = Stats.doneDays(habit, entries, today, Rpg.hardDays(days), paused)
         DetailState(
             habit = habit,
-            current = Stats.currentStreak(habit, done, today),
-            best = Stats.bestStreak(habit, done),
-            rate30 = Stats.completionRate(habit, done, today.minusDays(29), today),
+            current = Stats.currentStreak(habit, done, today, paused),
+            best = Stats.bestStreak(habit, done, paused),
+            rate30 = Stats.completionRate(habit, done, today.minusDays(29), today, paused = paused),
             total = done.size,
             counts = entries.filter { it.habitId == id }.associate { it.date to it.count },
             done = done,

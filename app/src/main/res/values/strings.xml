@@ -168,6 +168,9 @@
     <string name="level_hard">Náročný</string>
     <string name="level_easy_hint">Máš energiu – daj celý cieľ, kľudne aj niečo navyše.</string>
     <string name="level_normal_hint">Bežný deň – drž sa svojho plánu.</string>
+    <string name="level_pause">Pauza</string>
+    <string name="level_pause_hint">Pauza (choroba, dovolenka): deň sa nepočíta, séria zostane zmrazená a pripomienky mlčia. Odpočinok je súčasť rytmu.</string>
+    <string name="status_paused">pauza</string>
     <string name="level_hard_hint">Náročný deň: stačí minimum (aj 2 minúty). Deň sa počíta ako splnený a sériu neprerušíš.</string>
     <string name="hero_level">Úroveň %1$d · %2$s</string>
     <string name="xp_progress">%1$d / %2$d XP do ďalšej úrovne</string>
@@ -292,8 +295,42 @@
     <string name="hero_attributes">Atribúty</string>
     <string name="hero_achievements">Odznaky</string>
     <string name="hero_how">Ako získavaš XP</string>
-    <string name="hero_how_body">Splnený návyk +10 · celý cieľ aj v náročný deň +5 · návrat hneď po vynechanom dni +5 · deň bez zlého návyku +5 · ustáté nutkanie +3 (max. 5 denne) · krátkodobý cieľ +50 · dlhodobý cieľ +200.\n\nBody sa nikdy neodpočítavajú a hrdina nemá životy: zlyhanie ťa nestojí nič, stačí sa vrátiť. XP sú spätná väzba o tom, čo sa ti darí – skutočná odmena je zmena, ktorú cítiš.</string>
+    <string name="hero_how_body">Splnený návyk +10 · celý cieľ aj v náročný deň +5 · návrat hneď po vynechanom dni +5 · deň bez zlého návyku +5 · ustáté nutkanie +3 (max. 5 denne) · krátkodobý cieľ +50 · dlhodobý cieľ +200 · porazený boss týždennej výpravy +100.\n\nKaždý bod je aj minca do tvojho obchodu s odmenami. Odmenu si určíš sám (epizóda seriálu, nová kniha) – minúť mince neznamená stratiť úroveň.\n\nBody sa nikdy neodpočítavajú a hrdina nemá životy: zlyhanie ťa nestojí nič, stačí sa vrátiť. XP sú spätná väzba o tom, čo sa ti darí – skutočná odmena je zmena, ktorú cítiš.</string>
     <string name="hero_tips">Veda o návykoch</string>
+
+    <!-- Týždenná výprava -->
+    <string name="boss_section">Týždenná výprava</string>
+    <string name="boss_title">Boss: %1$s</string>
+    <string name="boss_hp">Zostáva %1$d z %2$d zásahov · každé splnenie a ustáté nutkanie je zásah</string>
+    <string name="boss_defeated">Porazený! +%1$d XP. Nový boss príde v pondelok.</string>
+    <string name="bosses_defeated">Porazení bossovia: %1$d · prehra neexistuje, boss v nedeľu len odíde</string>
+    <string-array name="boss_names">
+        <item>Drak prokrastinácie</item>
+        <item>Pavúk scrollovania</item>
+        <item>Zombie únavy</item>
+        <item>Cukrový golem</item>
+        <item>Víchor stresu</item>
+        <item>Gaučový troll</item>
+        <item>Duch výhovoriek</item>
+        <item>Nočný netopier</item>
+    </string-array>
+
+    <!-- Obchod s odmenami -->
+    <string name="rewards_title">Obchod s odmenami</string>
+    <string name="coins">Mince: %1$d 🪙</string>
+    <string name="coins_hint">1 XP = 1 minca. Odmenu si vyber vopred a uži si ju bez výčitiek – úroveň ani odznaky tým nestratíš.</string>
+    <string name="rewards_empty">Zatiaľ žiadne odmeny. Pridaj si niečo, na čo sa tešíš: epizódu seriálu, kávu v obľúbenej kaviarni, novú knihu.</string>
+    <string name="add_reward">Pridať odmenu</string>
+    <string name="reward_buy">Kúpiť</string>
+    <string name="reward_cost">%1$d 🪙</string>
+    <string name="field_reward_title">Odmena</string>
+    <string name="field_reward_cost">Cena v minciach</string>
+    <string name="error_reward_cost">Zadaj 1 až %1$d</string>
+    <string name="buy_title">Kúpiť odmenu?</string>
+    <string name="buy_body">%1$s za %2$d 🪙. Užiješ si ju bez výčitiek – zaslúžil si si ju.</string>
+    <string name="purchases_title">Uplatnené odmeny</string>
+    <string name="purchase_undo">Vrátiť</string>
+    <string name="cd_delete_reward">Zmazať odmenu %1$s</string>
     <string name="attr_level">úr. %d</string>
     <string name="achievement_unlocked">získané</string>
     <string name="achievement_locked">zatiaľ nezískané</string>
@@ -324,6 +361,7 @@
         <item>Cieľ splnený</item>
         <item>Veľký cieľ</item>
         <item>Rovnováha</item>
+        <item>Premožiteľ</item>
     </string-array>
     <string-array name="achievement_desc">
         <item>Splň návyk prvýkrát</item>
@@ -337,6 +375,7 @@
         <item>Dosiahni krátkodobý cieľ</item>
         <item>Dosiahni dlhodobý cieľ</item>
         <item>Všetky atribúty aspoň na úrovni 2</item>
+        <item>Poraz bossa týždennej výpravy</item>
     </string-array>
     <string-array name="tip_titles">
         <item>Malé kroky</item>

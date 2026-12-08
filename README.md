@@ -26,7 +26,8 @@
 - Tlačidlo **„Mám nutkanie“** – 90-sekundové **surfovanie nutkania** s pripomenutím tvojho plánu; ustáté nutkanie dá XP, zlyhanie sa len zaznamená (bez trestu).
 
 ### Náročnosť dňa
-- Každý deň označíš ako **ľahký / bežný / náročný**. V náročný deň stačí pri počítaných návykoch **minimum** a deň sa počíta ako splnený – séria sa neprerušuje (pružné ciele s rezervou, pravidlo 2 minút).
+- Každý deň označíš ako **ľahký / bežný / náročný / pauza**. V náročný deň stačí pri počítaných návykoch **minimum** a deň sa počíta ako splnený – séria sa neprerušuje (pružné ciele s rezervou, pravidlo 2 minút).
+- **Pauza** (choroba, dovolenka): deň sa nepočíta do plánu ani úspešnosti, séria zostane zmrazená a pripomienky v ten deň mlčia.
 - Pri vynechanom dni pripomenutie **„nevynechaj dvakrát“**; v pondelok a 1. deň mesiaca karta **„Nový začiatok“**.
 
 ### Ciele
@@ -36,7 +37,9 @@
 ### RPG – hrdina
 - **XP a úrovne** s hodnosťami Učeň → Pútnik → Bojovník → Majster → Mudrc → Legenda.
 - **Atribúty** Telo / Myseľ / Duch / Disciplína – každý návyk posilňuje jeden.
-- **11 odznakov** (Týždeň v rytme, Na autopilota – 66 dní, Surfista, Čistý mesiac…).
+- **12 odznakov** (Týždeň v rytme, Na autopilota – 66 dní, Surfista, Čistý mesiac, Premožiteľ…).
+- **Týždenná výprava** – každý týždeň (pondelok–nedeľa) nový boss (Drak prokrastinácie, Pavúk scrollovania…). Každé splnenie a ustáté nutkanie je zásah; HP = 70 % plánovaných splnení týždňa. Porazený boss dá **+100 XP**, prehra neexistuje – boss v nedeľu len odíde.
+- **Obchod s odmenami** – 1 XP = 1 minca. Odmeny si určíš sám (epizóda seriálu, káva, kniha) s vlastnou cenou; nákup sa dá vrátiť a úroveň ani odznaky ním nestratíš.
 - Body sa **nikdy neodpočítavajú** a hrdina nemá životy – XP sú spätná väzba, nie trest. Prečo, je vysvetlené v [docs/VEDA.md](docs/VEDA.md).
 - **Veda o návykoch** – 14 kariet s tipmi a zdrojmi (Clear, Fogg, Wood, Gollwitzer, Lally, Oettingen, Milkman…).
 
@@ -46,7 +49,7 @@
 
 ### Pripomienky (notifikácie)
 - **Až 5 časov pripomienok pre každý návyk zvlášť.**
-- Pripomienka príde **len v naplánované dni** a **len ak návyk ešte nie je splnený**.
+- Pripomienka príde **len v naplánované dni** a **len ak návyk ešte nie je splnený** (v náročný deň stačí minimum, v deň pauzy nepríde vôbec).
 - Tlačidlo **„Hotovo“ priamo v notifikácii** – návyk splníš bez otvorenia aplikácie.
 - **Presné pripomienky** (Android 12+), ak ich povolíš; inak s toleranciou do 10 minút.
 - Pripomienky sa obnovia po reštarte telefónu, aktualizácii aplikácie aj po zmene času či časového pásma.

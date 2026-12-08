@@ -1,6 +1,6 @@
 # Rytmus 🔥 – sledovanie návykov pre Android
 
-**Rytmus** je jednoduchá, súkromná a offline aplikácia na budovanie návykov. Nastavíš si, čo chceš robiť každý deň (alebo len v niektoré dni), odklikávaš splnené, sleduješ série a mesačný prehľad v štýle tabuľky – a pre každý návyk si určíš vlastné časy pripomienok.
+**Rytmus** je súkromná a offline aplikácia na budovanie dobrých návykov a zbavovanie sa zlých. Stojí na tom, čo o návykoch hovorí výskum (Atomic Habits, Tiny Habits, plány keď–tak, WOOP, 66 dní k automatickosti) a motivuje ľahkou RPG mechanikou – hrdina, úrovne, atribúty a odznaky. Nastavíš si, čo chceš robiť, odklikávaš splnené, sleduješ série a mesačný prehľad – a pre každý návyk si určíš vlastné časy pripomienok.
 
 > Malé kroky každý deň, v pravidelnom rytme, robia veľkú zmenu.
 
@@ -18,6 +18,31 @@
   - *počet za deň s jednotkou* (napr. „Piť vodu – 8 pohárov“, „Kroky – 10 000“).
 - **Inšpirácia** – 10 hotových šablón (voda, čítanie, pohyb, meditácia, kroky, spánok, bez sladkostí, denník vďačnosti, cudzí jazyk, bez mobilu pred spaním).
 - **Archív** – návyk môžeš odložiť bez straty histórie a neskôr obnoviť.
+- **Kotva, minimum a identita** – „Po rannej káve…“ (habit stacking), 2-minútová verzia na ťažké dni a „Som človek, ktorý…“.
+
+### Zlé návyky
+- Návyk typu **„Zbavujem sa“** sa sleduje každý deň: počítajú sa **dni bez zlyhania** 🧊.
+- **Spúšťač** (kedy to prichádza) a **náhrada s trením** (čo urobíš namiesto toho) – podľa Wendy Wood a Duhigga.
+- Tlačidlo **„Mám nutkanie“** – 90-sekundové **surfovanie nutkania** s pripomenutím tvojho plánu; ustáté nutkanie dá XP, zlyhanie sa len zaznamená (bez trestu).
+
+### Náročnosť dňa
+- Každý deň označíš ako **ľahký / bežný / náročný**. V náročný deň stačí pri počítaných návykoch **minimum** a deň sa počíta ako splnený – séria sa neprerušuje (pružné ciele s rezervou, pravidlo 2 minút).
+- Pri vynechanom dni pripomenutie **„nevynechaj dvakrát“**; v pondelok a 1. deň mesiaca karta **„Nový začiatok“**.
+
+### Ciele
+- **Krátkodobé** (týždeň až 3 mesiace) a **dlhodobé** (pol roka až 3 roky) ciele s termínom a merateľným pokrokom.
+- Zadávajú sa metódou **WOOP**: prianie, výsledok, prekážka, plán keď–tak. Návyky sa dajú priradiť k cieľu.
+
+### RPG – hrdina
+- **XP a úrovne** s hodnosťami Učeň → Pútnik → Bojovník → Majster → Mudrc → Legenda.
+- **Atribúty** Telo / Myseľ / Duch / Disciplína – každý návyk posilňuje jeden.
+- **11 odznakov** (Týždeň v rytme, Na autopilota – 66 dní, Surfista, Čistý mesiac…).
+- Body sa **nikdy neodpočítavajú** a hrdina nemá životy – XP sú spätná väzba, nie trest. Prečo, je vysvetlené v [docs/VEDA.md](docs/VEDA.md).
+- **Veda o návykoch** – 14 kariet s tipmi a zdrojmi (Clear, Fogg, Wood, Gollwitzer, Lally, Oettingen, Milkman…).
+
+### Sprievodca pri prvom spustení
+- Prevedie aplikáciou a ponúkne **najčastejšie ciele** (pohyb, strava, spánok, peniaze, pohoda, čítanie, jazyk, blízki) a **najčastejšie zlé návyky** (mobil pred spaním, scrollovanie, sladkosti, fajčenie, prokrastinácia, nákupy, alkohol, nechty) – s hotovou kotvou, minimom, spúšťačom a náhradou.
+- Pri závislostiach odporučí odbornú pomoc. Sprievodcu spustíš znova v Nastaveniach.
 
 ### Pripomienky (notifikácie)
 - **Až 5 časov pripomienok pre každý návyk zvlášť.**
@@ -62,7 +87,7 @@ Požiadavky: JDK 17+ (odporúčané 21), Android SDK s platformou 37.1, Gradle 9
 
 ```bash
 gradle assembleDebug          # APK: app/build/outputs/apk/debug/app-debug.apk
-gradle testDebugUnitTest      # unit testy logiky (série, pripomienky, záloha)
+gradle testDebugUnitTest      # unit testy logiky (série, pripomienky, záloha, RPG, zlé návyky)
 gradle lintDebug              # Android lint
 ```
 
@@ -88,19 +113,20 @@ Jeden modul `app`, rozdelený podľa vrstiev:
 ```
 app/src/main/java/sk/rezo/rytmus/
 ├── RytmusApp.kt            # Application + jednoduchý DI kontajner
-├── MainActivity.kt         # navigácia (Dnes / Prehľad / Nastavenia, detail, úprava)
+├── MainActivity.kt         # navigácia (sprievodca, Dnes / Ciele / Hrdina / Prehľad / Nastavenia)
 ├── data/
-│   ├── Model.kt            # Room entity Habit, Entry, DAO, databáza
+│   ├── Model.kt            # Room entity Habit, Entry, Goal, DayLog, DAO, databáza + migrácia 1→2
 │   ├── HabitRepository.kt  # jediný zdroj pravdy, plánuje pripomienky pri uložení
-│   ├── Stats.kt            # čistá logika: série, najdlhšia séria, úspešnosť
-│   └── Backup.kt           # JSON záloha s validáciou, CSV export
+│   ├── Stats.kt            # čistá logika: série, úspešnosť, zlé návyky, náročné dni
+│   ├── Rpg.kt              # XP, úrovne, atribúty, odznaky – odvodené z dát, nič sa neukladá
+│   └── Backup.kt           # JSON záloha v2 s validáciou (v1 sa dá stále obnoviť), CSV export
 ├── reminders/
 │   └── Reminders.kt        # plánovač alarmov, notifikácie, receivery
 └── ui/                     # obrazovky (Compose) + ViewModely, téma v ui/theme
 ```
 
 Tok dát je jednosmerný: Room → `Flow` → ViewModel (`StateFlow`) → Compose; akcie idú späť cez ViewModel do repozitára.
-Podrobnosti dizajnu sú v [docs/DESIGN.md](docs/DESIGN.md).
+Podrobnosti dizajnu sú v [docs/DESIGN.md](docs/DESIGN.md), výskum za funkciami v [docs/VEDA.md](docs/VEDA.md).
 
 ## Bezpečnosť
 

@@ -96,7 +96,7 @@ class SettingsViewModel(private val repo: HabitRepository) : ViewModel() {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SettingsScreen(vm: SettingsViewModel = viewModel { SettingsViewModel(app.repository) }) {
+fun SettingsScreen(onGuide: () -> Unit, vm: SettingsViewModel = viewModel { SettingsViewModel(app.repository) }) {
     val context = LocalContext.current
     val resolver = context.contentResolver
     val archived by vm.archived.collectAsStateWithLifecycle()
@@ -192,6 +192,11 @@ fun SettingsScreen(vm: SettingsViewModel = viewModel { SettingsViewModel(app.rep
             HorizontalDivider()
 
             Header(stringResource(R.string.section_about))
+            ListItem(
+                headlineContent = { Text(stringResource(R.string.guide_again)) },
+                supportingContent = { Text(stringResource(R.string.guide_again_desc)) },
+                modifier = Modifier.clickable(onClick = onGuide),
+            )
             val version = remember { context.packageManager.getPackageInfo(context.packageName, 0).versionName.orEmpty() }
             ListItem(
                 headlineContent = { Text(stringResource(R.string.app_name) + " " + version) },

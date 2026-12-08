@@ -12,7 +12,9 @@ import sk.rezo.rytmus.reminders.ReminderScheduler
 /** Jednoduchý ručný DI kontajner – pre jeden modul stačí, Hilt by bol navyše. */
 class RytmusApp : Application() {
     private val database by lazy {
-        Room.databaseBuilder(this, RytmusDatabase::class.java, "rytmus.db").build()
+        Room.databaseBuilder(this, RytmusDatabase::class.java, "rytmus.db")
+            .addMigrations(RytmusDatabase.MIGRATION_1_2)
+            .build()
     }
     val reminders by lazy { ReminderScheduler(this) }
     val repository by lazy { HabitRepository(database.dao(), reminders) }

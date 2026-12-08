@@ -5,8 +5,18 @@ import java.time.LocalDate
 /** Čistá logika sérií a úspešnosti; `done` = epochDay dní, keď bol cieľ splnený. */
 object Stats {
 
-    fun doneDays(habit: Habit, entries: List<Entry>): Set<Long> =
-        entries.filter { it.habitId == habit.id && it.count >= habit.target }.mapTo(HashSet()) { it.date }
+    /**
+     * Dobrý návyk: deň, keď počet dosiahol cieľ (v náročný deň stačí minimum).
+     * Zlý návyk: každý deň od vytvorenia po dnešok bez zaznamenaného zlyhania.
+     */
+    fun doneDays(habit: Habit, entries: List<Entry>, today: LocalDate, hardDays: Set<Long> = emptySet()): Set<Long> {
+        val own = entries.filter { it.habitId == habit.id }
+        if (!habit.isBad) {
+            return own.filter { it.count >= habit.targetOn(it.date in hardDays) }.mapTo(HashSet()) { it.date }
+        }
+        val slips = own.filter { it.count > 0 }.mapTo(HashSet()) { it.date }
+        return (habit.createdAt..today.toEpochDay()).filterTo(HashSet()) { it !in slips }
+    }
 
     /** Nesplnený dnešok sériu nepreruší – deň ešte neskončil. */
     fun currentStreak(habit: Habit, done: Set<Long>, today: LocalDate): Int {
@@ -50,5 +60,12 @@ object Stats {
             if (epoch in done) hit++
         }
         return if (due == 0) null else hit.toFloat() / due
+    }
+
+    /** „Nevynechaj dvakrát“: včera bol plánovaný deň a nesplnil sa, dnes ešte nie. */
+    fun missedYesterday(habit: Habit, done: Set<Long>, today: LocalDate): Boolean {
+        val yesterday = today.minusDays(1)
+        return !habit.isBad && yesterday.toEpochDay() >= habit.createdAt && habit.isDue(yesterday) &&
+            yesterday.toEpochDay() !in done && today.toEpochDay() !in done
     }
 }

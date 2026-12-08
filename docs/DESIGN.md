@@ -9,11 +9,15 @@
 ## Informačná architektúra
 | Obrazovka | Účel | Navigácia |
 |---|---|---|
-| Dnes | odkliknutie dnešných návykov, týždenný pás na opravu minulých dní | tab 1 |
-| Prehľad | mesačná mriežka návyk × deň, úspešnosť mesiaca | tab 2 |
-| Nastavenia | notifikácie, presné alarmy, záloha/export, archív, o aplikácii | tab 3 |
-| Detail návyku | štatistiky, heatmapa 20 týždňov, archív/zmazanie | z Dnes/Prehľad |
-| Úprava návyku | názov, ikona, farba, dni, cieľ, pripomienky, šablóny | FAB / detail |
+| Sprievodca | 4 kroky: vitaj → ciele → zlé návyky → zhrnutie; vytvorí ciele a návyky naraz | 1. spustenie / Nastavenia |
+| Dnes | náročnosť dňa, hrdina (XP), nový začiatok, dobré a zlé návyky, nutkanie | tab 1 |
+| Ciele | krátkodobé / dlhodobé / splnené, pokrok, WOOP | tab 2 |
+| Hrdina | hodnosť, úroveň, atribúty, odznaky, ako sa získavajú XP, tipy z výskumu | tab 3 |
+| Prehľad | mesačná mriežka návyk × deň, úspešnosť mesiaca | tab 4 |
+| Nastavenia | notifikácie, presné alarmy, záloha/export, archív, sprievodca, o aplikácii | tab 5 |
+| Detail návyku | štatistiky, kotva/minimum/identita, cesta k 66 dňom, heatmapa | z Dnes/Prehľad |
+| Úprava návyku | typ, názov, ikona, farba, atribút, dni, cieľ + minimum, kotva/spúšťač, plán, identita, cieľ, pripomienky | FAB / detail |
+| Úprava cieľa | typ, prianie, ikona, termín, merateľný cieľ, výsledok, prekážka, plán | Ciele |
 
 Navigácia: `NavigationSuiteScaffold` – spodná lišta (telefón), rail (tablet/rozložené skladacie zariadenie).
 
@@ -38,6 +42,14 @@ Stavy: prázdny stav s výzvou „Začni svoj rytmus“, deň bez naplánovanýc
 - Po každom spustení sa naplánuje nasledujúci výskyt (najbližší plánovaný deň).
 - `RescheduleReceiver` obnoví alarmy po reštarte, aktualizácii, zmene času/pásma a zmene povolenia presných alarmov; `MainActivity` ich obnoví pri otvorení aplikácie (po „Vynútiť zastavenie“ či prenose na nový telefón systém nič nepošle).
 - Notifikácia sa nezobrazí, ak je návyk už splnený; akcia „Hotovo“ nastaví počet na cieľ.
+
+## Psychológia a herné prvky
+Výskum so zdrojmi je v [VEDA.md](VEDA.md). Rozhodnutia:
+- **Body sú spätná väzba, nie trest.** XP sa nikdy neodpočítavajú, hrdina nemá životy (na rozdiel od Habitiky) – odmena podmienená výkonom môže oslabiť vnútornú motiváciu, pozitívna spätná väzba ju posilňuje (Deci, Koestner & Ryan 1999).
+- **XP sa neukladajú**, počítajú sa z histórie (`Rpg.compute`). Záloha, import aj oprava minulého dňa preto dávajú vždy rovnaký výsledok a nedá sa „rozbiť“ stav hry.
+- **Náročný deň** = núdzová rezerva (Sharif & Shu) + pravidlo 2 minút: stačí `minTarget`, séria pokračuje. Ľahký a bežný deň menia len text povzbudenia.
+- **Zlý návyk** ukladá zlyhania do `Entry.count` a ustáté nutkania do `Entry.resisted`; splnený je každý deň od vytvorenia bez zlyhania. Ustáté nutkania sú limitované na 5 za deň, aby sa body nedali „farmiť“.
+- **Komu nie je aplikácia náhradou:** pri závislostiach sprievodca odporučí odbornú pomoc.
 
 ## Zámerne vynechané (zatiaľ)
 Widget, cloudová synchronizácia, účty, lokalizácia mimo slovenčiny, týždenné kvóty („3× týždenne“), poznámky k dňom, vlastné emoji mimo ponuky.

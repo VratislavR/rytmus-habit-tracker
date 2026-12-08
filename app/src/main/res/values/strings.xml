@@ -5,6 +5,8 @@
     <string name="tab_today">Dnes</string>
     <string name="tab_overview">Prehľad</string>
     <string name="tab_settings">Nastavenia</string>
+    <string name="tab_goals">Ciele</string>
+    <string name="tab_hero">Hrdina</string>
 
     <!-- Notifikácie -->
     <string name="channel_reminders">Pripomienky návykov</string>
@@ -12,6 +14,7 @@
     <string name="notification_text">Je čas na tvoj návyk. Udrž si rytmus!</string>
     <string name="notification_progress">Dnes: %1$d / %2$d %3$s</string>
     <string name="notification_done">Hotovo</string>
+    <string name="notification_bad">Riziková chvíľa? Spomeň si na svoj plán – nutkanie opadne ako vlna.</string>
 
     <!-- Dnes -->
     <string name="add_habit">Nový návyk</string>
@@ -46,7 +49,9 @@
     <string name="cd_next_month">Nasledujúci mesiac</string>
     <string name="overview_empty">Zatiaľ nemáš žiadne aktívne návyky.</string>
     <string name="month_rate">Úspešnosť v mesiaci</string>
-    <string name="overview_hint">Ťuknutím na políčko deň splníš alebo zrušíš. Bodka = deň mimo plánu.</string>
+    <string name="overview_hint">Ťuknutím na políčko deň splníš alebo zrušíš; pri zlom návyku zaznamenáš alebo zrušíš zlyhanie. Bodka = deň mimo plánu.</string>
+    <string name="status_clean">bez zlyhania</string>
+    <string name="status_slip">zlyhanie</string>
     <string name="status_done">splnené</string>
     <string name="status_partial">čiastočne</string>
     <string name="status_not_planned">nie je v pláne</string>
@@ -153,4 +158,320 @@
     <string name="msg_export_failed">Súbor sa nepodarilo uložiť</string>
     <string name="msg_imported">Záloha bola obnovená</string>
     <string name="msg_import_failed">Súbor nie je platná záloha Rytmus – dáta zostali nezmenené</string>
+    <string name="guide_again">Spustiť sprievodcu znova</string>
+    <string name="guide_again_desc">Pridá obľúbené ciele a pomôže zbaviť sa zlých návykov</string>
+
+    <!-- Dnes: náročnosť dňa, hrdina, zlé návyky -->
+    <string name="day_level_title">Aký je dnes deň?</string>
+    <string name="level_easy">Ľahký</string>
+    <string name="level_normal">Bežný</string>
+    <string name="level_hard">Náročný</string>
+    <string name="level_easy_hint">Máš energiu – daj celý cieľ, kľudne aj niečo navyše.</string>
+    <string name="level_normal_hint">Bežný deň – drž sa svojho plánu.</string>
+    <string name="level_hard_hint">Náročný deň: stačí minimum (aj 2 minúty). Deň sa počíta ako splnený a sériu neprerušíš.</string>
+    <string name="hero_level">Úroveň %1$d · %2$s</string>
+    <string name="xp_progress">%1$d / %2$d XP do ďalšej úrovne</string>
+    <string name="fresh_start_week">Nový týždeň, nový začiatok</string>
+    <string name="fresh_start_month">Nový mesiac, nový začiatok</string>
+    <string name="fresh_start_body">Po takýchto míľnikoch ľudia častejšie začínajú zmeny. Je čas pridať si cieľ alebo malý návyk?</string>
+    <string name="fresh_start_action">Nastaviť cieľ</string>
+    <string name="missed_yesterday">Včera to nevyšlo. Nevadí – dôležité je nevynechať dvakrát.</string>
+    <string name="minimum_today">dnes stačí minimum</string>
+    <string name="cue_line">⚓ %s</string>
+    <string name="minimum_line">🪶 %s</string>
+    <string name="trigger_line">⚡ %s</string>
+    <string name="section_good">Budujem</string>
+    <string name="section_bad">Zbavujem sa</string>
+    <string name="resisted_count">🌊 %d× ustáté</string>
+    <string name="slipped_today">Dnes zlyhanie – nevadí, zajtra je nový deň.</string>
+    <string name="undo_slip">Zrušiť zlyhanie</string>
+    <string name="urge_button">Mám nutkanie</string>
+    <string name="urge_title">Surfuj na vlne</string>
+    <string name="urge_body">Nutkanie je ako vlna: stúpa, vrcholí a potom samo opadne. Pomaly dýchaj a len ho pozoruj – nemusíš podľa neho konať.</string>
+    <string name="urge_plan">Tvoj plán: %s</string>
+    <string name="urge_left">Ešte %d s</string>
+    <string name="urge_over">Vlna opadla. Ako to dopadlo?</string>
+    <string name="urge_resisted">Ustál som</string>
+    <string name="urge_slipped">Podľahol som</string>
+    <string name="xp_gained">+%d XP</string>
+    <string name="level_up_title">Nová úroveň!</string>
+    <string name="level_up_body">Dosiahol si úroveň %1$d – %2$s. Každé splnenie je hlas za to, kým sa stávaš.</string>
+    <plurals name="clean_days">
+        <item quantity="one">🧊 %d deň bez</item>
+        <item quantity="few">🧊 %d dni bez</item>
+        <item quantity="many">🧊 %d dňa bez</item>
+        <item quantity="other">🧊 %d dní bez</item>
+    </plurals>
+
+    <!-- Úprava návyku: psychológia -->
+    <string name="kind_good">Budujem</string>
+    <string name="kind_bad">Zbavujem sa</string>
+    <string name="field_attribute">Posilňuje</string>
+    <string name="field_cue_good">Kotva – po tom, čo…</string>
+    <string name="hint_cue_good">napr. si ráno uvarím kávu</string>
+    <string name="field_cue_bad">Spúšťač – kedy to prichádza?</string>
+    <string name="hint_cue_bad">napr. večer v posteli, keď sa nudím</string>
+    <string name="field_plan_good">Minimum na náročný deň (2 minúty)</string>
+    <string name="hint_plan_good">napr. 1 strana, 5 drepov</string>
+    <string name="field_plan_bad">Náhrada a trenie – čo urobím namiesto toho?</string>
+    <string name="hint_plan_bad">napr. mobil nabíjam v kuchyni a čítam knihu</string>
+    <string name="field_identity">Som človek, ktorý…</string>
+    <string name="hint_identity">napr. sa stará o svoje telo</string>
+    <string name="field_min_target">Minimum</string>
+    <string name="hint_min_target">stačí v náročný deň</string>
+    <string name="field_goal_link">Patrí k cieľu</string>
+    <string name="no_goal">Žiadny</string>
+    <string name="section_psychology">Plán a identita</string>
+    <string name="bad_hint">Zlý návyk sleduješ každý deň. Keď príde chuť, ťukni „Mám nutkanie“; ak podľahneš, zaznamenaj to – body sa neodpočítavajú.</string>
+    <string name="reminders_hint_bad">Nastav si pripomienku na rizikovú chvíľu – príde s tvojím plánom náhrady.</string>
+
+    <!-- Detail -->
+    <string name="bad_label">Zbavujem sa – sledované každý deň</string>
+    <string name="detail_minimum">🪶 Minimum: %s</string>
+    <string name="detail_replacement">🔄 Náhrada: %s</string>
+    <string name="detail_identity">🪞 Som človek, ktorý %s</string>
+    <string name="automaticity_title">Cesta k automatickosti</string>
+    <string name="automaticity_body">%1$d / 66 dní – priemerne toľko trvá, kým návyk ide sám (Lally, 2010). Jeden vynechaný deň nevadí.</string>
+    <string name="stat_clean_current">Aktuálne bez</string>
+    <string name="stat_clean_best">Najdlhšie bez</string>
+    <string name="stat_resisted">Ustáté nutkania</string>
+    <string name="stat_clean_total">Dní bez zlyhania</string>
+
+    <!-- Ciele -->
+    <string name="goals_short">Krátkodobé</string>
+    <string name="goals_long">Dlhodobé</string>
+    <string name="goals_done">Splnené</string>
+    <string name="goals_empty">Zatiaľ nemáš žiadny cieľ. Cieľ dáva návykom smer: napíš si, čo chceš dosiahnuť, prečo a čo ti v tom môže zabrániť.</string>
+    <string name="add_goal">Nový cieľ</string>
+    <string name="edit_goal">Upraviť cieľ</string>
+    <string name="goal_deadline">do %s</string>
+    <string name="goal_overdue">termín uplynul</string>
+    <string name="goal_short">Krátkodobý</string>
+    <string name="goal_long">Dlhodobý</string>
+    <string name="field_goal_title">Prianie – čo chceš dosiahnuť?</string>
+    <string name="field_goal_why">Výsledok – čo najlepšie sa stane, keď to dosiahneš?</string>
+    <string name="field_goal_obstacle">Prekážka – čo v tebe ti môže zabrániť?</string>
+    <string name="field_goal_plan">Plán – keď nastane prekážka, tak urobím…</string>
+    <string name="woop_hint">Metóda WOOP (G. Oettingen): predstav si výsledok aj prekážku a priprav si plán keď–tak. Spojenie oboch zvyšuje šancu, že naozaj konáš.</string>
+    <string name="error_goal_title">Zadaj cieľ</string>
+    <string name="field_deadline">Termín</string>
+    <string name="deadline_none">Bez termínu</string>
+    <string name="deadline_current">Termín: %s</string>
+    <string name="field_goal_target">Merateľný cieľ</string>
+    <string name="hint_goal_target">napr. 12 kníh; 1 = splnené / nesplnené</string>
+    <string name="goal_why_line">💡 %s</string>
+    <string name="goal_obstacle_line">🧱 %s</string>
+    <string name="goal_plan_line">➡️ %s</string>
+    <string name="cd_goal_done">Označiť cieľ ako splnený: %s</string>
+    <string name="delete_goal_title">Zmazať cieľ „%s“?</string>
+    <string name="delete_goal_body">Návyky prepojené s cieľom zostanú, len sa od neho odpoja.</string>
+    <string name="goal_xp_hint">Splnený krátkodobý cieľ: +50 XP · dlhodobý: +200 XP</string>
+    <plurals name="days_left">
+        <item quantity="one">ostáva %d deň</item>
+        <item quantity="few">ostávajú %d dni</item>
+        <item quantity="many">ostáva %d dňa</item>
+        <item quantity="other">ostáva %d dní</item>
+    </plurals>
+    <plurals name="linked_habits">
+        <item quantity="one">%d návyk</item>
+        <item quantity="few">%d návyky</item>
+        <item quantity="many">%d návyku</item>
+        <item quantity="other">%d návykov</item>
+    </plurals>
+    <string-array name="deadline_presets">
+        <item>1 týždeň</item>
+        <item>1 mesiac</item>
+        <item>3 mesiace</item>
+        <item>6 mesiacov</item>
+        <item>1 rok</item>
+        <item>3 roky</item>
+    </string-array>
+
+    <!-- Hrdina -->
+    <string name="hero_total">Spolu %d XP</string>
+    <string name="hero_attributes">Atribúty</string>
+    <string name="hero_achievements">Odznaky</string>
+    <string name="hero_how">Ako získavaš XP</string>
+    <string name="hero_how_body">Splnený návyk +10 · celý cieľ aj v náročný deň +5 · návrat hneď po vynechanom dni +5 · deň bez zlého návyku +5 · ustáté nutkanie +3 (max. 5 denne) · krátkodobý cieľ +50 · dlhodobý cieľ +200.\n\nBody sa nikdy neodpočítavajú a hrdina nemá životy: zlyhanie ťa nestojí nič, stačí sa vrátiť. XP sú spätná väzba o tom, čo sa ti darí – skutočná odmena je zmena, ktorú cítiš.</string>
+    <string name="hero_tips">Veda o návykoch</string>
+    <string name="attr_level">úr. %d</string>
+    <string name="achievement_unlocked">získané</string>
+    <string name="achievement_locked">zatiaľ nezískané</string>
+    <string name="cd_achievement">%1$s: %2$s – %3$s</string>
+    <string-array name="attribute_names">
+        <item>Telo</item>
+        <item>Myseľ</item>
+        <item>Duch</item>
+        <item>Disciplína</item>
+    </string-array>
+    <string-array name="ranks">
+        <item>Učeň</item>
+        <item>Pútnik</item>
+        <item>Bojovník</item>
+        <item>Majster</item>
+        <item>Mudrc</item>
+        <item>Legenda</item>
+    </string-array>
+    <string-array name="achievement_names">
+        <item>Prvý krok</item>
+        <item>Týždeň v rytme</item>
+        <item>Tri týždne</item>
+        <item>Na autopilota</item>
+        <item>Aj v ťažkom dni</item>
+        <item>Návrat</item>
+        <item>Surfista</item>
+        <item>Čistý mesiac</item>
+        <item>Cieľ splnený</item>
+        <item>Veľký cieľ</item>
+        <item>Rovnováha</item>
+    </string-array>
+    <string-array name="achievement_desc">
+        <item>Splň návyk prvýkrát</item>
+        <item>Séria 7 plánovaných dní</item>
+        <item>Séria 21 plánovaných dní</item>
+        <item>66 splnených dní jedného návyku</item>
+        <item>Splň návyk v náročný deň</item>
+        <item>Vráť sa hneď po vynechanom dni</item>
+        <item>Ustoj 10 nutkaní</item>
+        <item>30 dní po sebe bez zlého návyku</item>
+        <item>Dosiahni krátkodobý cieľ</item>
+        <item>Dosiahni dlhodobý cieľ</item>
+        <item>Všetky atribúty aspoň na úrovni 2</item>
+    </string-array>
+    <string-array name="tip_titles">
+        <item>Malé kroky</item>
+        <item>Kotva: po tom, čo…</item>
+        <item>Plán keď–tak</item>
+        <item>66 dní, nie 21</item>
+        <item>Nevynechaj dvakrát</item>
+        <item>Prostredie bije vôľu</item>
+        <item>Identita</item>
+        <item>WOOP</item>
+        <item>Surfovanie nutkania</item>
+        <item>Náhrada, nie prázdnota</item>
+        <item>Nový začiatok</item>
+        <item>Oslav hneď</item>
+        <item>Spájanie pokušení</item>
+        <item>Rezerva na ťažké dni</item>
+    </string-array>
+    <string-array name="tip_bodies">
+        <item>Začni verziou, ktorá trvá 2 minúty. Najprv sa nauč prichádzať, výkon zvyšuj až potom.</item>
+        <item>Pripni nový návyk na niečo, čo už robíš: „Po rannej káve si prečítam jednu stranu.“</item>
+        <item>Konkrétne „keď nastane X, urobím Y“ výrazne zvyšuje šancu, že konáš – v 94 štúdiách stredne silný efekt.</item>
+        <item>Automatickosť prichádza v priemere po 66 dňoch (rozpätie 18 – 254). Jeden vynechaný deň proces nepokazí.</item>
+        <item>Vynechať raz je náhoda, dvakrát začiatok nového návyku. Po výpadku sa vráť čo najskôr – aj s minimom.</item>
+        <item>Dobrý návyk sprav ľahkým a viditeľným, zlý ťažkým a neviditeľným. Pridaj trenie: mobil do inej izby, sladkosti nekupuj domov.</item>
+        <item>Každé splnenie je hlas za to, kým chceš byť: „Som človek, ktorý sa hýbe.“ Účinok je skôr motivačný, nie zaručený.</item>
+        <item>Prianie, Výsledok, Prekážka, Plán: predstav si nielen cieľ, ale aj to, čo ťa zastaví, a priprav si odpoveď.</item>
+        <item>Nutkanie stúpa a klesá ako vlna, zvyčajne za pár minút. Pozoruj ho bez konania a dýchaj. Dôkazy sú zatiaľ zmiešané.</item>
+        <item>Zlý návyk spĺňa nejakú potrebu. Pri rovnakom spúšťači ho nahraď činnosťou s podobnou odmenou.</item>
+        <item>Pondelok, prvý deň mesiaca či narodeniny sú prirodzené chvíle na zmenu – využi ich.</item>
+        <item>Oslav malý úspech hneď (úsmev, „Áno!“). Pozitívna emócia pomáha návyku zakoreniť sa.</item>
+        <item>Spoj niečo, čo chceš (obľúbený podcast), s tým, čo máš robiť (cvičenie alebo upratovanie).</item>
+        <item>Cieľ s malou rezervou na ťažké dni ľudia plnia častejšie ako prísny cieľ bez výnimiek.</item>
+    </string-array>
+    <string-array name="tip_sources">
+        <item>James Clear, Atomic Habits · BJ Fogg, Tiny Habits</item>
+        <item>BJ Fogg (kotva) · James Clear (habit stacking)</item>
+        <item>Gollwitzer &amp; Sheeran, 2006</item>
+        <item>Lally a kol., 2010</item>
+        <item>James Clear, Atomic Habits</item>
+        <item>Wendy Wood, Good Habits, Bad Habits</item>
+        <item>James Clear · Verplanken &amp; Sui, 2019</item>
+        <item>Gabriele Oettingen, Rethinking Positive Thinking</item>
+        <item>Bowen &amp; Marlatt, 2009</item>
+        <item>Charles Duhigg, The Power of Habit · Azrin &amp; Nunn (habit reversal)</item>
+        <item>Dai, Milkman &amp; Riis, 2014</item>
+        <item>BJ Fogg, Tiny Habits</item>
+        <item>Katherine Milkman, How to Change</item>
+        <item>Sharif &amp; Shu (núdzová rezerva)</item>
+    </string-array>
+
+    <!-- Sprievodca -->
+    <string name="onb_skip">Preskočiť</string>
+    <string name="onb_next">Ďalej</string>
+    <string name="onb_back">Späť</string>
+    <string name="onb_finish">Vytvoriť a začať</string>
+    <string name="onb_step">Krok %1$d z %2$d</string>
+    <string name="onb_welcome_title">Vitaj v Rytme</string>
+    <string name="onb_welcome_body">Rytmus ti pomôže budovať dobré návyky a zbaviť sa zlých – podľa toho, čo o návykoch hovorí výskum.</string>
+    <string name="onb_p1">🪶 Malé kroky: začni verziou na 2 minúty. V náročný deň stačí minimum.</string>
+    <string name="onb_p2">⚓ Plán: pripni návyk na kotvu – „Po rannej káve…“ – a priprav sa na prekážky.</string>
+    <string name="onb_p3">⚔️ Hra: zbieraj XP, zvyšuj úroveň a atribúty svojho hrdinu. Body nikdy nestrácaš.</string>
+    <string name="onb_goals_title">Čo chceš dosiahnuť?</string>
+    <string name="onb_goals_body">Vyber jeden až tri ciele – menej je viac. Ku každému pridáme jeden malý návyk.</string>
+    <string name="onb_bad_title">Čoho sa chceš zbaviť?</string>
+    <string name="onb_bad_body">Vyber, čo ti najviac prekáža. Ku každému pripravíme spúšťač a náhradu, ktoré si potom upravíš.</string>
+    <string name="onb_help">Pri fajčení, alkohole či inej závislosti výrazne pomáha odborná podpora – porozprávaj sa so svojím lekárom. Aplikácia ju nenahrádza.</string>
+    <string name="onb_review_title">Tvoj štart</string>
+    <string name="onb_review_body">Toto vytvoríme. Kotvu, minimum, dni aj pripomienky môžeš neskôr kedykoľvek upraviť.</string>
+    <string name="onb_review_empty">Nič si nevybral – nevadí. Návyky aj ciele pridáš kedykoľvek.</string>
+
+    <!-- Sprievodca: najčastejšie ciele (cieľ, návyk, kotva, minimum, identita) -->
+    <string name="sg_move">Viac sa hýbať</string>
+    <string name="sh_move">Cvičenie</string>
+    <string name="sc_move">Po príchode domov</string>
+    <string name="sp_move">5 drepov alebo 2 minúty chôdze</string>
+    <string name="si_move">sa rád hýbe</string>
+    <string name="sg_eat">Zdravšie jesť</string>
+    <string name="sh_eat">Zelenina k jedlu</string>
+    <string name="sc_eat">Keď si chystám obed</string>
+    <string name="sp_eat">Aspoň jedna mrkva alebo paradajka</string>
+    <string name="si_eat">sa dobre stravuje</string>
+    <string name="sg_sleep">Lepšie spať</string>
+    <string name="sh_sleep">V posteli do 23:00</string>
+    <string name="sc_sleep">Po večernom umytí zubov</string>
+    <string name="sp_sleep">Aspoň vypnúť obrazovky o 23:00</string>
+    <string name="si_sleep">si váži spánok</string>
+    <string name="sg_save">Šetriť peniaze</string>
+    <string name="sh_save">Zapísať výdavky</string>
+    <string name="sc_save">Po večeri</string>
+    <string name="sp_save">Zapísať aspoň jeden výdavok</string>
+    <string name="si_save">má prehľad o svojich peniazoch</string>
+    <string name="sg_calm">Menej stresu, viac pohody</string>
+    <string name="sh_calm">Meditácia</string>
+    <string name="sc_calm">Po rannej káve</string>
+    <string name="sp_calm">3 pomalé nádychy</string>
+    <string name="si_calm">sa vie upokojiť</string>
+    <string name="sg_read">Čítať viac</string>
+    <string name="sh_read">Čítanie</string>
+    <string name="sc_read">Keď si ľahnem do postele</string>
+    <string name="sp_read">Jedna strana</string>
+    <string name="si_read">rád číta</string>
+    <string name="sg_learn">Naučiť sa nový jazyk</string>
+    <string name="sh_learn">Cudzí jazyk</string>
+    <string name="sc_learn">Po obede</string>
+    <string name="sp_learn">5 slovíčok</string>
+    <string name="si_learn">sa stále učí</string>
+    <string name="sg_people">Viac času s blízkymi</string>
+    <string name="sh_people">Ozvať sa blízkemu</string>
+    <string name="sc_people">Cestou domov</string>
+    <string name="sp_people">Krátka správa</string>
+    <string name="si_people">si udržiava vzťahy</string>
+
+    <!-- Sprievodca: najčastejšie zlé návyky (názov, spúšťač, náhrada a trenie) -->
+    <string name="sb_phone">Mobil pred spaním</string>
+    <string name="sbc_phone">Večer v posteli</string>
+    <string name="sbp_phone">Nabíjačka v kuchyni, namiesto mobilu kniha</string>
+    <string name="sb_social">Nekonečné scrollovanie</string>
+    <string name="sbc_social">Keď sa nudím alebo na niečo čakám</string>
+    <string name="sbp_social">Aplikácie preč z plochy, denný limit, kniha alebo prechádzka</string>
+    <string name="sb_sweets">Sladkosti</string>
+    <string name="sbc_sweets">Popoludní pri únave</string>
+    <string name="sbp_sweets">Ovocie alebo orechy po ruke, sladkosti nekupovať domov</string>
+    <string name="sb_smoking">Fajčenie / vapovanie</string>
+    <string name="sbc_smoking">S kávou a pri strese</string>
+    <string name="sbp_smoking">5 hlbokých nádychov, pohár vody, žuvačka; cigarety mimo dosahu</string>
+    <string name="sb_procrastination">Prokrastinácia</string>
+    <string name="sbc_procrastination">Keď začínam náročnú úlohu</string>
+    <string name="sbp_procrastination">Pracovať len 5 minút, notifikácie vypnúť</string>
+    <string name="sb_shopping">Impulzívne nákupy</string>
+    <string name="sbc_shopping">Pri prehliadaní e-shopov</string>
+    <string name="sbp_shopping">Pravidlo 48 hodín: dať do košíka a počkať; odhlásiť newslettery</string>
+    <string name="sb_alcohol">Alkohol</string>
+    <string name="sbc_alcohol">Večer na uvoľnenie</string>
+    <string name="sbp_alcohol">Nealko alternatíva alebo prechádzka; doma nemať zásoby</string>
+    <string name="sb_nails">Hryzenie nechtov</string>
+    <string name="sbc_nails">Pri strese a sústredení</string>
+    <string name="sbp_nails">Na minútu stisnúť loptičku alebo päsť</string>
 </resources>

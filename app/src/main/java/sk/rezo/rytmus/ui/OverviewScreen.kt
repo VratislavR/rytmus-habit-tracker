@@ -61,6 +61,7 @@ import sk.rezo.rytmus.R
 import sk.rezo.rytmus.app
 import sk.rezo.rytmus.data.Habit
 import sk.rezo.rytmus.data.HabitRepository
+import sk.rezo.rytmus.data.Rpg
 import sk.rezo.rytmus.data.Stats
 import sk.rezo.rytmus.ui.theme.Spacing
 import sk.rezo.rytmus.ui.theme.habitColor
@@ -71,7 +72,7 @@ import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
 import kotlin.math.roundToInt
 
-data class OverviewRow(val habit: Habit, val counts: Map<Long, Int>, val rate: Float?)
+data class OverviewRow(val habit: Habit, val counts: Map<Long, Int>, val done: Set<Long>, val rate: Float?)
 data class OverviewState(val month: YearMonth, val rows: List<OverviewRow>, val rate: Float?)
 
 class OverviewViewModel(private val repo: HabitRepository) : ViewModel() {
@@ -86,22 +87,31 @@ class OverviewViewModel(private val repo: HabitRepository) : ViewModel() {
         thisMonth = now
     }
 
-    val state = combine(repo.habits, repo.entries, month) { habits, entries, m ->
+    val state = combine(repo.habits, repo.entries, repo.days, month) { habits, entries, days, m ->
         val today = LocalDate.now()
+        val hard = Rpg.hardDays(days)
         val range = m.atDay(1).toEpochDay()..m.atEndOfMonth().toEpochDay()
         val rows = habits.filter { !it.archived }.map { h ->
+            val done = Stats.doneDays(h, entries, today, hard)
             OverviewRow(
                 habit = h,
                 counts = entries.filter { it.habitId == h.id && it.date in range }.associate { it.date to it.count },
-                rate = Stats.completionRate(h, Stats.doneDays(h, entries), m.atDay(1), today, m.atEndOfMonth()),
+                done = done.filterTo(HashSet()) { it in range },
+                rate = Stats.completionRate(h, done, m.atDay(1), today, m.atEndOfMonth()),
             )
         }
         val rates = rows.mapNotNull { it.rate }
         OverviewState(m, rows, if (rates.isEmpty()) null else rates.average().toFloat())
     }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
-    fun toggle(habit: Habit, date: LocalDate, current: Int) {
-        viewModelScope.launch { repo.setCount(habit.id, date, if (current >= habit.target) 0 else habit.target) }
+    /** Dobrý návyk: splnené ↔ nič. Zlý návyk: zlyhanie ↔ čistý deň. */
+    fun toggle(habit: Habit, date: LocalDate, current: Int, done: Boolean) {
+        val count = when {
+            habit.isBad -> if (current > 0) 0 else 1
+            done -> 0
+            else -> habit.target
+        }
+        viewModelScope.launch { repo.setCount(habit.id, date, count) }
     }
 }
 
@@ -158,7 +168,7 @@ fun OverviewScreen(onOpen: (Long) -> Unit, vm: OverviewViewModel = viewModel { O
 }
 
 @Composable
-private fun MonthGrid(s: OverviewState, onOpen: (Long) -> Unit, onToggle: (Habit, LocalDate, Int) -> Unit) {
+private fun MonthGrid(s: OverviewState, onOpen: (Long) -> Unit, onToggle: (Habit, LocalDate, Int, Boolean) -> Unit) {
     val days = (1..s.month.lengthOfMonth()).map { s.month.atDay(it) }
     val today = LocalDate.now()
     val scroll = rememberScrollState()
@@ -197,7 +207,9 @@ private fun MonthGrid(s: OverviewState, onOpen: (Long) -> Unit, onToggle: (Habit
             }
             s.rows.forEach { row ->
                 Row(horizontalArrangement = Arrangement.spacedBy(GAP)) {
-                    days.forEach { day -> DayCell(row.habit, day, row.counts[day.toEpochDay()] ?: 0, today, onToggle) }
+                    days.forEach { day ->
+                        DayCell(row.habit, day, row.counts[day.toEpochDay()] ?: 0, day.toEpochDay() in row.done, today, onToggle)
+                    }
                 }
             }
         }
@@ -205,13 +217,15 @@ private fun MonthGrid(s: OverviewState, onOpen: (Long) -> Unit, onToggle: (Habit
 }
 
 @Composable
-private fun DayCell(habit: Habit, day: LocalDate, count: Int, today: LocalDate, onToggle: (Habit, LocalDate, Int) -> Unit) {
-    val color = habitColor(habit.color)
-    val done = count >= habit.target
+private fun DayCell(habit: Habit, day: LocalDate, count: Int, done: Boolean, today: LocalDate, onToggle: (Habit, LocalDate, Int, Boolean) -> Unit) {
+    val color = if (count > 0 && habit.isBad) MaterialTheme.colorScheme.error else habitColor(habit.color)
     val future = day.isAfter(today)
-    val due = habit.isDue(day)
+    // zlý návyk sa sleduje až od vytvorenia
+    val due = habit.isDue(day) && (!habit.isBad || day.toEpochDay() >= habit.createdAt)
     val status = stringResource(
         when {
+            habit.isBad && count > 0 -> R.string.status_slip
+            habit.isBad && done -> R.string.status_clean
             done -> R.string.status_done
             count > 0 -> R.string.status_partial
             !due -> R.string.status_not_planned
@@ -226,19 +240,19 @@ private fun DayCell(habit: Habit, day: LocalDate, count: Int, today: LocalDate, 
             .background(
                 when {
                     done -> color
-                    count > 0 -> color.copy(alpha = 0.35f)
+                    count > 0 -> color.copy(alpha = if (habit.isBad) 0.6f else 0.35f)
                     due && !future -> MaterialTheme.colorScheme.surfaceContainerHighest
                     else -> MaterialTheme.colorScheme.surface
                 },
             )
             .then(if (future || (!due && count == 0)) Modifier.border(1.dp, MaterialTheme.colorScheme.outlineVariant, MaterialTheme.shapes.small) else Modifier)
-            .toggleable(value = done, enabled = !future, role = Role.Checkbox) { onToggle(habit, day, count) }
+            .toggleable(value = done, enabled = !future && (due || !habit.isBad), role = Role.Checkbox) { onToggle(habit, day, count, done) }
             .semantics { contentDescription = label },
         contentAlignment = Alignment.Center,
     ) {
         when {
             done -> Icon(Icons.Filled.Check, contentDescription = null, tint = onHabitColor(color))
-            count > 0 -> Text(count.toString(), style = MaterialTheme.typography.labelMedium)
+            count > 0 -> Text(if (habit.isBad) "✕" else count.toString(), style = MaterialTheme.typography.labelMedium)
             !due -> Box(Modifier.size(4.dp).clip(CircleShape).background(MaterialTheme.colorScheme.outline))
         }
     }

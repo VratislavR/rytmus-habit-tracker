@@ -5,9 +5,14 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import sk.rezo.rytmus.data.Achievement
 import sk.rezo.rytmus.data.Backup
+import sk.rezo.rytmus.data.DayLog
 import sk.rezo.rytmus.data.Entry
+import sk.rezo.rytmus.data.Goal
 import sk.rezo.rytmus.data.Habit
+import sk.rezo.rytmus.data.Level
+import sk.rezo.rytmus.data.Rpg
 import sk.rezo.rytmus.data.Stats
 import sk.rezo.rytmus.reminders.ReminderScheduler
 import java.time.LocalDate
@@ -19,6 +24,7 @@ class LogicTest {
     private val tue = LocalDate.of(2026, 12, 8)
     private val daily = Habit(id = 1, name = "Voda", emoji = "💧", createdAt = tue.minusDays(30).toEpochDay())
     private val weekdays = daily.copy(id = 2, days = Habit.WEEKDAYS)
+    private val bad = Habit(id = 3, name = "Sladkosti", emoji = "🍬", kind = Habit.BAD, createdAt = tue.minusDays(9).toEpochDay())
 
     private fun days(vararg back: Long) = back.map { tue.minusDays(it).toEpochDay() }.toSet()
 
@@ -61,11 +67,25 @@ class LogicTest {
     }
 
     @Test fun backupRoundTrip() {
-        val habits = listOf(daily.copy(reminders = "07:30"), weekdays.copy(target = 8, unit = "pohárov"))
-        val entries = listOf(Entry(1, tue.toEpochDay(), 1), Entry(2, tue.toEpochDay(), 5))
-        val (h, e) = Backup.fromJson(Backup.toJson(habits, entries))
-        assertEquals(habits, h)
-        assertEquals(entries, e)
+        val goal = Goal(id = 1, title = "Kniha", emoji = "📚", longTerm = true, deadline = tue.plusMonths(6).toEpochDay(), why = "pokoj", target = 12, progress = 3)
+        val habits = listOf(
+            daily.copy(reminders = "07:30", cue = "Po káve", plan = "1 pohár", identity = "pije vodu", attribute = 1),
+            weekdays.copy(target = 8, unit = "pohárov", minTarget = 2, goalId = 1),
+            bad,
+        )
+        val entries = listOf(Entry(1, tue.toEpochDay(), 1), Entry(2, tue.toEpochDay(), 5), Entry(3, tue.toEpochDay(), 0, 2))
+        val data = Backup.Data(habits, entries, listOf(goal), listOf(DayLog(tue.toEpochDay(), DayLog.HARD)))
+        assertEquals(data, Backup.fromJson(Backup.toJson(data)))
+    }
+
+    @Test fun backupV1StillImports() {
+        val v1 = """{"format":"rytmus-backup","version":1,"habits":[{"id":1,"name":"Voda","emoji":"💧","color":0,"days":127,""" +
+            """"target":8,"unit":"","reminders":"","archived":false,"createdAt":20000}],"entries":[{"habitId":1,"date":20001,"count":3}]}"""
+        val data = Backup.fromJson(v1)
+        assertEquals(Habit.GOOD, data.habits.single().kind)
+        assertEquals(1, data.habits.single().minTarget)
+        assertEquals(Entry(1, 20001, 3, 0), data.entries.single())
+        assertTrue(data.goals.isEmpty() && data.days.isEmpty())
     }
 
     @Test(expected = IllegalArgumentException::class)
@@ -75,12 +95,70 @@ class LogicTest {
 
     @Test(expected = IllegalArgumentException::class)
     fun backupRejectsOrphanEntry() {
-        Backup.fromJson(Backup.toJson(listOf(daily), listOf(Entry(99, tue.toEpochDay(), 1))))
+        Backup.fromJson(Backup.toJson(Backup.Data(listOf(daily), listOf(Entry(99, tue.toEpochDay(), 1)))))
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun backupRejectsUnknownGoal() {
+        Backup.fromJson(Backup.toJson(Backup.Data(listOf(daily.copy(goalId = 7)), emptyList())))
     }
 
     @Test(expected = IllegalArgumentException::class)
     fun backupRejectsIdOutsideIntRange() {
-        Backup.fromJson(Backup.toJson(listOf(daily.copy(id = Long.MAX_VALUE)), emptyList()))
+        Backup.fromJson(Backup.toJson(Backup.Data(listOf(daily.copy(id = Long.MAX_VALUE)), emptyList())))
+    }
+
+    @Test fun badHabitCountsCleanDaysSinceCreation() {
+        // vytvorený pred 9 dňami (10 dní vrátane dneška), zlyhanie pred 3 dňami
+        val done = Stats.doneDays(bad, listOf(Entry(3, tue.minusDays(3).toEpochDay(), 1)), tue)
+        assertEquals(9, done.size)
+        assertEquals(3, Stats.currentStreak(bad, done, tue))
+        assertTrue(bad.isDue(LocalDate.of(2026, 12, 6))) // zlý návyk aj mimo masky dní
+    }
+
+    @Test fun hardDayNeedsOnlyMinimum() {
+        val water = daily.copy(target = 8, minTarget = 2)
+        val entries = listOf(Entry(1, tue.minusDays(1).toEpochDay(), 2), Entry(1, tue.minusDays(2).toEpochDay(), 2))
+        val hard = setOf(tue.minusDays(1).toEpochDay())
+        assertEquals(setOf(tue.minusDays(1).toEpochDay()), Stats.doneDays(water, entries, tue, hard))
+        assertEquals(8, water.targetOn(false))
+        assertEquals(1, daily.copy(minTarget = 5).targetOn(true)) // minimum nikdy nad cieľ
+    }
+
+    @Test fun neverMissTwiceHint() {
+        assertTrue(Stats.missedYesterday(daily, days(2), tue))
+        assertFalse(Stats.missedYesterday(daily, days(1), tue))
+        assertFalse(Stats.missedYesterday(daily, days(0), tue))
+        assertFalse(Stats.missedYesterday(bad, emptySet(), tue))
+    }
+
+    @Test fun levelCurve() {
+        assertEquals(Level(1, 0, 100), Rpg.levelFor(0))
+        assertEquals(Level(2, 0, 150), Rpg.levelFor(100))
+        assertEquals(Level(2, 149, 150), Rpg.levelFor(249))
+        assertEquals(Level(3, 0, 200), Rpg.levelFor(250))
+    }
+
+    @Test fun heroXpAndAchievements() {
+        val runner = daily.copy(createdAt = tue.minusDays(7).toEpochDay())
+        val entries = (1L..7L).map { Entry(1, tue.minusDays(it).toEpochDay(), 1) } +
+            Entry(3, tue.minusDays(3).toEpochDay(), 1) + // zlyhanie
+            Entry(3, tue.minusDays(2).toEpochDay(), 0, 7) // 7 ustátych, započíta sa max. 5
+        val goal = Goal(id = 1, title = "Kniha", emoji = "📚", longTerm = false, doneAt = tue.toEpochDay())
+        val hero = Rpg.compute(listOf(runner, bad), entries, emptyList(), listOf(goal), tue)
+        // 7 × 10 + 9 čistých dní × 5 + 5 × 3 + cieľ 50
+        assertEquals(70 + 45 + 15 + 50, hero.totalXp)
+        assertEquals(Level(2, 80, 150), hero.level)
+        assertEquals(setOf(Achievement.FIRST_STEP, Achievement.WEEK, Achievement.GOAL), hero.achievements)
+    }
+
+    @Test fun hardDayFullTargetGivesBonus() {
+        val water = daily.copy(target = 8, minTarget = 2, createdAt = tue.minusDays(1).toEpochDay())
+        val entries = listOf(Entry(1, tue.minusDays(1).toEpochDay(), 2), Entry(1, tue.toEpochDay(), 8))
+        val days = listOf(DayLog(tue.minusDays(1).toEpochDay(), DayLog.HARD), DayLog(tue.toEpochDay(), DayLog.HARD))
+        val hero = Rpg.compute(listOf(water), entries, days, emptyList(), tue)
+        assertEquals(2 * Rpg.XP_DONE + Rpg.XP_HARD_FULL, hero.totalXp)
+        assertTrue(Achievement.HARD_DAY in hero.achievements)
     }
 
     @Test(expected = IllegalArgumentException::class)

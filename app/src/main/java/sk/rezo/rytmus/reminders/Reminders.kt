@@ -111,17 +111,21 @@ object Notifications {
                 .putExtra(ReminderScheduler.EXTRA_DAY, LocalDate.now().toEpochDay()),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
-        val text = if (habit.target > 1) {
-            context.getString(R.string.notification_progress, count, habit.target, habit.unit).trim()
-        } else context.getString(R.string.notification_text)
+        val text = when {
+            // zlý návyk: pripomenúť plán na rizikovú chvíľu, nie „splniť“
+            habit.isBad -> habit.plan.ifBlank { context.getString(R.string.notification_bad) }
+            habit.target > 1 -> context.getString(R.string.notification_progress, count, habit.target, habit.unit).trim()
+            else -> habit.cue.ifBlank { context.getString(R.string.notification_text) }
+        }
         val notification = NotificationCompat.Builder(context, CHANNEL)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle("${habit.emoji} ${habit.name}")
             .setContentText(text)
+            .setStyle(NotificationCompat.BigTextStyle().bigText(text))
             .setContentIntent(open)
             .setAutoCancel(true)
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
-            .addAction(0, context.getString(R.string.notification_done), done)
+            .apply { if (!habit.isBad) addAction(0, context.getString(R.string.notification_done), done) }
             .build()
         try {
             NotificationManagerCompat.from(context).notify(habit.id.toInt(), notification)
@@ -151,9 +155,9 @@ class ReminderReceiver : BroadcastReceiver() {
                 when (intent.action) {
                     ReminderScheduler.ACTION_REMIND -> {
                         app.reminders.schedule(habit) // ďalší výskyt
-                        if (count < habit.target) Notifications.show(context, habit, count)
+                        if (habit.isBad || count < habit.target) Notifications.show(context, habit, count)
                     }
-                    ReminderScheduler.ACTION_DONE -> {
+                    ReminderScheduler.ACTION_DONE -> if (!habit.isBad) {
                         app.repository.setCount(habitId, day, maxOf(count, habit.target))
                         NotificationManagerCompat.from(context).cancel(habitId.toInt())
                     }

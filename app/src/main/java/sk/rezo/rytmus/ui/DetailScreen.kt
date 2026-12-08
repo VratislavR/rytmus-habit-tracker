@@ -23,6 +23,7 @@ import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -60,6 +61,7 @@ import sk.rezo.rytmus.R
 import sk.rezo.rytmus.app
 import sk.rezo.rytmus.data.Habit
 import sk.rezo.rytmus.data.HabitRepository
+import sk.rezo.rytmus.data.Rpg
 import sk.rezo.rytmus.data.Stats
 import sk.rezo.rytmus.ui.theme.Spacing
 import sk.rezo.rytmus.ui.theme.habitColor
@@ -75,16 +77,18 @@ data class DetailState(
     val rate30: Float?,
     val total: Int,
     val counts: Map<Long, Int>,
+    val done: Set<Long>,
+    val resisted: Int,
 )
 
 class DetailViewModel(handle: SavedStateHandle, private val repo: HabitRepository) : ViewModel() {
     private val id: Long = checkNotNull(handle["id"])
     val deleted = MutableStateFlow(false)
 
-    val state = combine(repo.habit(id), repo.entries) { habit, entries ->
+    val state = combine(repo.habit(id), repo.entries, repo.days) { habit, entries, days ->
         habit ?: return@combine null
         val today = LocalDate.now()
-        val done = Stats.doneDays(habit, entries)
+        val done = Stats.doneDays(habit, entries, today, Rpg.hardDays(days))
         DetailState(
             habit = habit,
             current = Stats.currentStreak(habit, done, today),
@@ -92,6 +96,8 @@ class DetailViewModel(handle: SavedStateHandle, private val repo: HabitRepositor
             rate30 = Stats.completionRate(habit, done, today.minusDays(29), today),
             total = done.size,
             counts = entries.filter { it.habitId == id }.associate { it.date to it.count },
+            done = done,
+            resisted = entries.sumOf { if (it.habitId == id) it.resisted else 0 },
         )
     }.flowOn(Dispatchers.Default).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
@@ -151,14 +157,17 @@ fun DetailScreen(
             Modifier.fillMaxSize().padding(padding).verticalScroll(rememberScrollState()).padding(Spacing.l),
             verticalArrangement = Arrangement.spacedBy(Spacing.l),
         ) {
+            val bad = s.habit.isBad
             Row(verticalAlignment = Alignment.CenterVertically) {
                 HabitBadge(s.habit.emoji, s.habit.color, size = 72.dp)
                 Column(Modifier.padding(start = Spacing.l)) {
-                    Text(scheduleLabel(s.habit), style = MaterialTheme.typography.titleMedium)
-                    val goal = if (s.habit.target > 1) {
-                        stringResource(R.string.goal_count, s.habit.target, s.habit.unit).trim()
-                    } else stringResource(R.string.goal_once)
-                    Text(goal, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(if (bad) stringResource(R.string.bad_label) else scheduleLabel(s.habit), style = MaterialTheme.typography.titleMedium)
+                    if (!bad) {
+                        val goal = if (s.habit.target > 1) {
+                            stringResource(R.string.goal_count, s.habit.target, s.habit.unit).trim()
+                        } else stringResource(R.string.goal_once)
+                        Text(goal, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
                     val times = s.habit.reminderTimes
                     Text(
                         if (times.isEmpty()) stringResource(R.string.no_reminders)
@@ -171,13 +180,41 @@ fun DetailScreen(
                     }
                 }
             }
-            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
-                StatCard(pluralStringResource(R.plurals.days, s.current, s.current), stringResource(R.string.stat_current), Modifier.weight(1f))
-                StatCard(pluralStringResource(R.plurals.days, s.best, s.best), stringResource(R.string.stat_best), Modifier.weight(1f))
+            val notes = buildList {
+                val h = s.habit
+                if (h.cue.isNotBlank()) add(stringResource(if (bad) R.string.trigger_line else R.string.cue_line, h.cue))
+                if (h.plan.isNotBlank()) add(stringResource(if (bad) R.string.detail_replacement else R.string.detail_minimum, h.plan))
+                if (h.identity.isNotBlank()) add(stringResource(R.string.detail_identity, h.identity))
+            }
+            if (notes.isNotEmpty()) {
+                Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)) {
+                    Column(Modifier.fillMaxWidth().padding(Spacing.l), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+                        notes.forEach { Text(it, style = MaterialTheme.typography.bodyLarge) }
+                    }
+                }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
-                StatCard(s.rate30?.let { "${(it * 100).roundToInt()} %" } ?: "–", stringResource(R.string.stat_rate30), Modifier.weight(1f))
-                StatCard(s.total.toString(), stringResource(R.string.stat_total), Modifier.weight(1f))
+                StatCard(pluralStringResource(R.plurals.days, s.current, s.current), stringResource(if (bad) R.string.stat_clean_current else R.string.stat_current), Modifier.weight(1f))
+                StatCard(pluralStringResource(R.plurals.days, s.best, s.best), stringResource(if (bad) R.string.stat_clean_best else R.string.stat_best), Modifier.weight(1f))
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
+                if (bad) StatCard(s.resisted.toString(), stringResource(R.string.stat_resisted), Modifier.weight(1f))
+                else StatCard(s.rate30?.let { "${(it * 100).roundToInt()} %" } ?: "–", stringResource(R.string.stat_rate30), Modifier.weight(1f))
+                StatCard(s.total.toString(), stringResource(if (bad) R.string.stat_clean_total else R.string.stat_total), Modifier.weight(1f))
+            }
+            if (!bad) {
+                // Lally a kol. 2010: automatickosť priemerne po 66 dňoch
+                Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer)) {
+                    Column(Modifier.fillMaxWidth().padding(Spacing.l), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
+                        Text(stringResource(R.string.automaticity_title), style = MaterialTheme.typography.titleMedium)
+                        LinearProgressIndicator(
+                            progress = { (s.total / 66f).coerceAtMost(1f) },
+                            modifier = Modifier.fillMaxWidth(),
+                            trackColor = MaterialTheme.colorScheme.surfaceContainerHighest,
+                        )
+                        Text(stringResource(R.string.automaticity_body, s.total.coerceAtMost(66)), style = MaterialTheme.typography.bodyMedium)
+                    }
+                }
             }
             Text(stringResource(R.string.heatmap_title), style = MaterialTheme.typography.titleMedium)
             Heatmap(s)
@@ -225,7 +262,7 @@ private fun Heatmap(s: DetailState, weeks: Int = 20) {
     val today = LocalDate.now()
     val start = today.with(DayOfWeek.MONDAY).minusWeeks(weeks - 1L)
     val color = habitColor(s.habit.color)
-    val doneCount = s.counts.count { (date, count) -> date >= start.toEpochDay() && count >= s.habit.target }
+    val doneCount = s.done.count { it >= start.toEpochDay() }
     val description = stringResource(R.string.heatmap_cd, weeks, doneCount)
     Row(
         Modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = description },
@@ -238,7 +275,8 @@ private fun Heatmap(s: DetailState, weeks: Int = 20) {
                     val count = s.counts[day.toEpochDay()] ?: 0
                     val fill = when {
                         day.isAfter(today) -> MaterialTheme.colorScheme.surface
-                        count >= s.habit.target -> color
+                        day.toEpochDay() in s.done -> color
+                        count > 0 && s.habit.isBad -> MaterialTheme.colorScheme.error.copy(alpha = 0.5f)
                         count > 0 -> color.copy(alpha = 0.4f)
                         s.habit.isDue(day) -> MaterialTheme.colorScheme.surfaceContainerHighest
                         else -> MaterialTheme.colorScheme.surfaceContainerLow

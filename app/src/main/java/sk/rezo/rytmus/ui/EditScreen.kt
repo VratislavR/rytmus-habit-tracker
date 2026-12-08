@@ -45,6 +45,9 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -64,12 +67,17 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.createSavedStateHandle
 import androidx.lifecycle.viewModelScope
 import androidx.lifecycle.viewmodel.compose.viewModel
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import sk.rezo.rytmus.R
 import sk.rezo.rytmus.app
+import sk.rezo.rytmus.data.Attribute
 import sk.rezo.rytmus.data.Habit
 import sk.rezo.rytmus.data.HabitRepository
 import sk.rezo.rytmus.reminders.Notifications
@@ -105,16 +113,20 @@ class EditViewModel(handle: SavedStateHandle, private val repo: HabitRepository)
     var form by mutableStateOf<Habit?>(null)
         private set
     var targetText by mutableStateOf("1")
+    var minTargetText by mutableStateOf("1")
     var showErrors by mutableStateOf(false)
     var saved by mutableStateOf(false)
         private set
     private var saving = false // dvojité ťuknutie na Uložiť nesmie vložiť návyk dvakrát
+    val goals = repo.goals.map { list -> list.filter { !it.done } }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     init {
         viewModelScope.launch {
             val habit = if (id == 0L) Habit(name = "", emoji = "🎯") else repo.getHabit(id)
             form = habit
             targetText = habit?.target?.toString() ?: "1"
+            minTargetText = habit?.minTarget?.toString() ?: "1"
         }
     }
 
@@ -126,15 +138,28 @@ class EditViewModel(handle: SavedStateHandle, private val repo: HabitRepository)
 
     fun save() {
         val habit = form ?: return
-        val target = target
-        if (habit.name.isBlank() || habit.days == 0 || target == null) {
+        val bad = habit.isBad
+        // zlý návyk: sleduje sa každý deň, počet = zlyhania, cieľ ani jednotka sa nepoužíva
+        val target = if (bad) 1 else target
+        if (habit.name.isBlank() || (!bad && habit.days == 0) || target == null) {
             showErrors = true
             return
         }
         if (saving) return
         saving = true
         viewModelScope.launch {
-            repo.save(habit.copy(name = habit.name.trim(), unit = habit.unit.trim(), target = target))
+            repo.save(
+                habit.copy(
+                    name = habit.name.trim(),
+                    unit = if (bad) "" else habit.unit.trim(),
+                    days = if (bad) Habit.ALL_DAYS else habit.days,
+                    target = target,
+                    minTarget = (minTargetText.toIntOrNull() ?: 1).coerceIn(1, target),
+                    cue = habit.cue.trim(),
+                    plan = habit.plan.trim(),
+                    identity = habit.identity.trim(),
+                ),
+            )
             saved = true
         }
     }
@@ -164,7 +189,23 @@ fun EditScreen(onDone: () -> Unit, vm: EditViewModel = viewModel { EditViewModel
             verticalArrangement = Arrangement.spacedBy(Spacing.l),
         ) {
             val inset = Modifier.padding(horizontal = Spacing.l)
+            val bad = habit.isBad
             if (vm.id == 0L) {
+                // typ sa mení len pri vytváraní: pri existujúcom návyku by zmenil význam histórie
+                SingleChoiceSegmentedButtonRow(inset.fillMaxWidth()) {
+                    listOf(Habit.GOOD to R.string.kind_good, Habit.BAD to R.string.kind_bad).forEachIndexed { i, (kind, label) ->
+                        SegmentedButton(
+                            selected = habit.kind == kind,
+                            onClick = { vm.update { it.copy(kind = kind) } },
+                            shape = SegmentedButtonDefaults.itemShape(i, 2),
+                        ) { Text(stringResource(label)) }
+                    }
+                }
+            }
+            if (bad) {
+                Text(stringResource(R.string.bad_hint), inset, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+            if (vm.id == 0L && !bad) {
                 Section(stringResource(R.string.templates), inset)
                 LazyRow(
                     contentPadding = PaddingValues(horizontal = Spacing.l),
@@ -227,55 +268,106 @@ fun EditScreen(onDone: () -> Unit, vm: EditViewModel = viewModel { EditViewModel
                 }
             }
 
-            Section(stringResource(R.string.field_days), inset)
+            Section(stringResource(R.string.field_attribute), inset)
+            val attributeNames = stringArrayResource(R.array.attribute_names)
             FlowRow(inset, horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
-                listOf(
-                    Habit.ALL_DAYS to R.string.every_day,
-                    Habit.WEEKDAYS to R.string.weekdays,
-                    Habit.WEEKEND to R.string.weekend,
-                ).forEach { (mask, label) ->
+                Attribute.entries.forEach { attr ->
                     FilterChip(
-                        selected = habit.days == mask,
-                        onClick = { vm.update { it.copy(days = mask) } },
-                        label = { Text(stringResource(label)) },
+                        selected = habit.attribute == attr.ordinal,
+                        onClick = { vm.update { it.copy(attribute = attr.ordinal) } },
+                        label = { Text("${attr.emoji} ${attributeNames[attr.ordinal]}") },
                     )
                 }
-            }
-            FlowRow(inset, horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-                DayOfWeek.entries.forEach { day ->
-                    val bit = Habit.dayBit(day)
-                    FilterChip(
-                        selected = habit.days and bit != 0,
-                        onClick = { vm.update { it.copy(days = it.days xor bit) } },
-                        label = { Text(day.getDisplayName(TextStyle.SHORT, locale())) },
-                    )
-                }
-            }
-            if (vm.showErrors && habit.days == 0) {
-                Text(stringResource(R.string.error_days), inset, color = MaterialTheme.colorScheme.error)
             }
 
-            Section(stringResource(R.string.field_goal), inset)
-            Row(inset, horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
-                val targetError = vm.showErrors && vm.target == null
-                OutlinedTextField(
-                    value = vm.targetText,
-                    onValueChange = { text -> if (text.length <= 6 && text.all(Char::isDigit)) vm.targetText = text },
-                    label = { Text(stringResource(R.string.field_target)) },
-                    isError = targetError,
-                    supportingText = { Text(stringResource(if (targetError) R.string.error_target else R.string.hint_target)) },
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
-                    singleLine = true,
-                    modifier = Modifier.weight(1f),
-                )
-                OutlinedTextField(
-                    value = habit.unit,
-                    onValueChange = { text -> if (text.length <= Habit.MAX_UNIT) vm.update { it.copy(unit = text) } },
-                    label = { Text(stringResource(R.string.field_unit)) },
-                    supportingText = { Text(stringResource(R.string.hint_unit)) },
-                    singleLine = true,
-                    modifier = Modifier.weight(1f),
-                )
+            if (!bad) {
+                Section(stringResource(R.string.field_days), inset)
+                FlowRow(inset, horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
+                    listOf(
+                        Habit.ALL_DAYS to R.string.every_day,
+                        Habit.WEEKDAYS to R.string.weekdays,
+                        Habit.WEEKEND to R.string.weekend,
+                    ).forEach { (mask, label) ->
+                        FilterChip(
+                            selected = habit.days == mask,
+                            onClick = { vm.update { it.copy(days = mask) } },
+                            label = { Text(stringResource(label)) },
+                        )
+                    }
+                }
+                FlowRow(inset, horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+                    DayOfWeek.entries.forEach { day ->
+                        val bit = Habit.dayBit(day)
+                        FilterChip(
+                            selected = habit.days and bit != 0,
+                            onClick = { vm.update { it.copy(days = it.days xor bit) } },
+                            label = { Text(day.getDisplayName(TextStyle.SHORT, locale())) },
+                        )
+                    }
+                }
+                if (vm.showErrors && habit.days == 0) {
+                    Text(stringResource(R.string.error_days), inset, color = MaterialTheme.colorScheme.error)
+                }
+
+                Section(stringResource(R.string.field_goal), inset)
+                Row(inset, horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
+                    val targetError = vm.showErrors && vm.target == null
+                    OutlinedTextField(
+                        value = vm.targetText,
+                        onValueChange = { text -> if (text.length <= 6 && text.all(Char::isDigit)) vm.targetText = text },
+                        label = { Text(stringResource(R.string.field_target)) },
+                        isError = targetError,
+                        supportingText = { Text(stringResource(if (targetError) R.string.error_target else R.string.hint_target)) },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        singleLine = true,
+                        modifier = Modifier.weight(1f),
+                    )
+                    OutlinedTextField(
+                        value = habit.unit,
+                        onValueChange = { text -> if (text.length <= Habit.MAX_UNIT) vm.update { it.copy(unit = text) } },
+                        label = { Text(stringResource(R.string.field_unit)) },
+                        supportingText = { Text(stringResource(R.string.hint_unit)) },
+                        singleLine = true,
+                        modifier = Modifier.weight(1f),
+                    )
+                }
+                if ((vm.target ?: 1) > 1) {
+                    OutlinedTextField(
+                        value = vm.minTargetText,
+                        onValueChange = { text -> if (text.length <= 6 && text.all(Char::isDigit)) vm.minTargetText = text },
+                        label = { Text(stringResource(R.string.field_min_target)) },
+                        supportingText = { Text(stringResource(R.string.hint_min_target)) },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+                        singleLine = true,
+                        modifier = inset.fillMaxWidth(),
+                    )
+                }
+            }
+
+            Section(stringResource(R.string.section_psychology), inset)
+            NoteField(habit.cue, if (bad) R.string.field_cue_bad else R.string.field_cue_good, if (bad) R.string.hint_cue_bad else R.string.hint_cue_good, inset) { text ->
+                vm.update { it.copy(cue = text) }
+            }
+            NoteField(habit.plan, if (bad) R.string.field_plan_bad else R.string.field_plan_good, if (bad) R.string.hint_plan_bad else R.string.hint_plan_good, inset) { text ->
+                vm.update { it.copy(plan = text) }
+            }
+            NoteField(habit.identity, R.string.field_identity, R.string.hint_identity, inset) { text ->
+                vm.update { it.copy(identity = text) }
+            }
+
+            val goals by vm.goals.collectAsStateWithLifecycle()
+            if (goals.isNotEmpty() || habit.goalId != null) {
+                Section(stringResource(R.string.field_goal_link), inset)
+                FlowRow(inset, horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
+                    FilterChip(selected = habit.goalId == null, onClick = { vm.update { it.copy(goalId = null) } }, label = { Text(stringResource(R.string.no_goal)) })
+                    goals.forEach { goal ->
+                        FilterChip(
+                            selected = habit.goalId == goal.id,
+                            onClick = { vm.update { it.copy(goalId = goal.id) } },
+                            label = { Text("${goal.emoji} ${goal.title}") },
+                        )
+                    }
+                }
             }
 
             Section(stringResource(R.string.field_reminders), inset)
@@ -304,7 +396,7 @@ fun EditScreen(onDone: () -> Unit, vm: EditViewModel = viewModel { EditViewModel
                 ) { Text(stringResource(R.string.add_reminder)) }
             }
             Text(
-                stringResource(R.string.reminders_hint),
+                stringResource(if (bad) R.string.reminders_hint_bad else R.string.reminders_hint),
                 inset,
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -327,6 +419,17 @@ fun EditScreen(onDone: () -> Unit, vm: EditViewModel = viewModel { EditViewModel
             )
         }
     }
+}
+
+@Composable
+private fun NoteField(value: String, @StringRes label: Int, @StringRes hint: Int, modifier: Modifier, onChange: (String) -> Unit) {
+    OutlinedTextField(
+        value = value,
+        onValueChange = { if (it.length <= Habit.MAX_TEXT) onChange(it) },
+        label = { Text(stringResource(label)) },
+        placeholder = { Text(stringResource(hint)) },
+        modifier = modifier.fillMaxWidth(),
+    )
 }
 
 @Composable
